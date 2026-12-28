@@ -8,6 +8,8 @@ tests/e2e/lab/setup.sh                # WordPress :8710, Joomla 6 :8720, Joomla 
 tests/e2e/run.sh                      # builds the zips, installs them, every mode on every site
 tests/e2e/run.sh wordpress limited    # one site, one mode
 tests/e2e/run.sh all embeds           # YouTube and Vimeo; needs the internet
+VERSION=0.1.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
+BROWSER=webkit tests/e2e/run.sh       # Safari's engine (or firefox), in Playwright's container image
 docker compose -f tests/e2e/lab/docker-compose.yml down -v   # remove the lab
 ```
 
@@ -24,5 +26,9 @@ docker compose -f tests/e2e/lab/docker-compose.yml down -v   # remove the lab
 
 `media/` holds test patterns generated with ffmpeg.
 
-Gaps: Chrome only (no Firefox, Safari or touch device), no screen reader, no real optimiser plugin or CDN
-(their effect is simulated by rewriting the page).
+With a real optimiser active on the lab's WordPress, two results are not defects: `UIkit deferred: nothing
+rewritten` (the optimiser already deferred it) and `script held back` under Flying Scripts (it empties the tag that
+check copies). On Joomla with caching on, `builder` fails on the public page until the cache is cleared: YOOtheme
+saves without clearing it.
+
+Gaps: no real Safari or touch device, no screen reader, no WP Rocket, no CDN.
