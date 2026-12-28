@@ -1,0 +1,15 @@
+Yoolab Motion Control for YOOtheme Pro
+Licensed under the MIT License (see LICENSE).
+
+Third-party material
+--------------------
+
+YOOtheme Starter Plugin / starter-utils (https://github.com/yootheme/starter-plugin)
+Copyright (c) YOOtheme GmbH — MIT License.
+Used: plugin entry file structure (build/wordpress/yoolab-motion-control-for-yootheme-pro.php).
+
+This package does not include YOOtheme Pro. YOOtheme Pro is commercial software and must be
+installed separately; no YOOtheme Pro file may be committed to this repository.
+
+YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with,
+endorsed by or sponsored by YOOtheme GmbH; the name is used only to say what it works with.

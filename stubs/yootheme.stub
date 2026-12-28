@@ -1,0 +1,60 @@
+<?php
+// Signatures only, written from YOOtheme Pro 5.0.60's public API. Never copy YOOtheme code here.
+
+namespace YOOtheme;
+
+class Application
+{
+    public static function getInstance(): static {}
+
+    public function load(string $path): static {}
+}
+
+class Config
+{
+    public function get(string $key, mixed $default = null): mixed {}
+
+    public function set(string $key, mixed $value): static {}
+}
+
+class Path
+{
+    public static function get(string $path, ?string $base = null): string {}
+}
+
+class Builder
+{
+    public function addTypePath(string $paths): void {}
+}
+
+interface Metadata
+{
+    public function get(string $name): ?View\MetadataObject;
+
+    /** @param array<string, mixed> $attributes */
+    public function set(string $name, mixed $value, array $attributes = []): View\MetadataObject;
+
+    public function del(string $name): void;
+}
+
+/**
+ * @template T of object
+ * @param class-string<T> $id
+ * @return T
+ */
+function app(string $id) {}
+
+namespace YOOtheme\View;
+
+class MetadataObject
+{
+    public function getValue(): mixed {}
+}
+
+namespace YOOtheme\Theme\Widgets;
+
+class WidgetsListener
+{
+    /** @var array<int|string, array<object>> */
+    public $widgets = [];
+}

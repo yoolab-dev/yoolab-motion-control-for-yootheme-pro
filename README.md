@@ -1,0 +1,114 @@
+# Yoolab Motion Control for YOOtheme Pro
+
+Lets visitors stop the motion on a YOOtheme Pro site, on WordPress and Joomla. People whose system asks for
+less motion get a still page from the first paint, and everyone gets a button that pauses and resumes
+animations. Open source (MIT).
+
+**Status:** in development, not released yet.
+
+YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them;
+it only uses the public extension points of YOOtheme Pro and UIkit and ships no YOOtheme code.
+
+Changes: [`CHANGELOG.md`](CHANGELOG.md).
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
+| WordPress | 6.4 |
+| Joomla | 5.4.12 or 6.2.2 |
+| PHP | 8.3 |
+
+Without YOOtheme Pro active, the plugin does nothing.
+
+## What stops
+
+| Motion | When the page is still |
+|---|---|
+| Slideshow and slider autoplay | stops; arrows, dots and swipe keep working |
+| Slow zoom (Ken Burns) | frozen where it is |
+| Background and autoplay videos (file, YouTube, Vimeo) | paused, first frame shown |
+| Parallax, also in grids | elements rest in their normal place |
+| Slides driven by the scroll position | change whole, without sliding in |
+| Entrance animations | content visible at once |
+| Smooth scrolling (links, back to top) | jumps to the target |
+
+Menus, modals and tabs keep their short transitions: they answer something the visitor did.
+
+The visitor's choice is kept in the browser (`localStorage`) and wins over the system setting. The plugin
+sets no cookies and sends nothing to any server.
+
+## Setting it up
+
+1. **Place the button.** Either in the header (customizer: **Layout → Header** and **Layout → Mobile**, field
+   *Motion Toggle*), or anywhere in a layout with the **Motion Toggle** element (group *Yoolab*), with text or
+   as an icon.
+2. **Optional: choose what stops** in **Settings → Motion Control**. Everything is on by default. The labels of
+   the header button are there too.
+3. **Optional: keep one element moving.** Add `data-motion-keep="1"` to its *Attributes* field. It covers
+   everything inside the element.
+
+The builder preview always shows the animations, so editors see what they are editing.
+
+## Accessibility
+
+WCAG 2.2.2 (Pause, Stop, Hide) asks for a way to pause content that starts moving by itself, lasts more
+than five seconds and is shown together with other content. The button gives visitors that control for the
+motion listed above, if you place it where they can find it. **The plugin does not make a site compliant**
+with WCAG or any law; that depends on the whole site.
+
+## Limits
+
+- Not stopped: GIFs and other animated images, Lottie, custom CSS or JavaScript animations, and animations of
+  other plugins.
+- YouTube and Vimeo links in a normal Video element that carry `autoplay=1` play on their own: the
+  player starts them, not UIkit. Remove `autoplay=1` from the link.
+- Videos that play on hover stay still while motion is reduced.
+- The slide change after pressing an arrow is still animated.
+- The header button has one pair of labels for all languages. On a multilingual site, use the element in
+  each language's layout.
+
+## Script optimisers
+
+The script is small and printed inside `<head>`, because it has to run before UIkit starts. It is marked so that
+LiteSpeed Cache, Cloudflare Rocket Loader and WP Rocket leave it alone. If another tool delays it anyway, it
+takes over the page when it arrives; until then the page may move.
+
+## Removing it
+
+The page goes back to how YOOtheme shows it. The settings stay in YOOtheme's own theme configuration (key
+`yoolab_motion` and the two header fields), where they have no effect. Motion Toggle elements placed in
+layouts must be deleted by hand.
+
+## For developers
+
+```js
+yoolabMotion.reduced();       // true while motion is reduced
+yoolabMotion.set('reduced');  // or 'full'; null follows the system again
+document.addEventListener('yoolab:motion', e => e.detail.reduced);
+```
+
+In CSS, `<html>` carries `data-motion="reduced"` or `data-motion="full"`, so your own animations can follow:
+
+```css
+html[data-motion="reduced"] .my-animation { animation: none; }
+```
+
+## Development
+
+```bash
+composer install
+composer check               # pint, PHPStan (PHP 8.3 floor), Pest, node --test
+bin/build.sh all 0.0.0-dev   # zips in dist/
+tests/e2e/run.sh             # browser suite, local only: see tests/e2e/README.md
+```
+
+`modules/motioncontrol` is shared by both CMSs; `modules/motioncontrol-wordpress` and
+`modules/motioncontrol-joomla` only place the script and the header button. The runtime
+(`modules/motioncontrol/assets/motion.js`) extends UIkit's components with `UIkit.mixin()` and relies on some of
+their internal methods, so run the browser suite on every YOOtheme Pro update.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

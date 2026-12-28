@@ -1,0 +1,26 @@
+parameters:
+    level: 8
+    # The plugin floor (composer.json "php": ">=8.3"): newer syntax is an error even on PHP 8.4.
+    phpVersion: 80300
+    # Empty in the stub, real at runtime: keep PHPStan from treating comparisons on it as constant.
+    dynamicConstantNames:
+        - JVERSION
+    paths:
+        - modules/motioncontrol/src
+        - modules/motioncontrol/bootstrap.php
+        - modules/motioncontrol-wordpress/src
+        - modules/motioncontrol-wordpress/bootstrap.php
+        - modules/motioncontrol-joomla/src
+        - modules/motioncontrol-joomla/bootstrap.php
+        - build/wordpress
+        - build/joomla/src
+        - build/joomla/services
+        - build/joomla/script.php
+    stubFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub
+    scanFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub

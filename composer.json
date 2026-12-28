@@ -1,0 +1,49 @@
+{
+    "name": "yoolab/motion-control",
+    "description": "Yoolab Motion Control for YOOtheme Pro: stops automatic motion for visitors who ask for less of it, and gives everyone a pause button.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "laravel/pint": "1.33.0",
+        "pestphp/pest": "5.5.0",
+        "phpstan/phpstan": "2.4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "MotionControl\\": "modules/motioncontrol/src/",
+            "MotionControl\\Wordpress\\": "modules/motioncontrol-wordpress/src/",
+            "MotionControl\\Joomla\\": "modules/motioncontrol-joomla/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MotionControl\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "taskset -c 0-7 pint --test",
+        "fix": "taskset -c 0-7 pint",
+        "analyse": "taskset -c 0-7 phpstan analyse --memory-limit=1G",
+        "test": "taskset -c 0-7 pest --testsuite=Unit",
+        "test:js": "taskset -c 0-7 node --test tests/js/*.test.mjs",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test",
+            "@test:js"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.28"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable"
+}

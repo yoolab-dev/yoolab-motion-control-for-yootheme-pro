@@ -1,0 +1,14 @@
+/* Yoolab Motion Control for YOOtheme Pro. motion.js sets data-motion and data-motion-still on <html> before the first paint. */
+/* Entrance animations only (scroll spy). Menus, modals and tabs animate on request, and UIkit waits for those to end. */
+html[data-motion-still~="entrance"] .uk-scrollspy-inview[class*="uk-animation-"]:not([data-motion-keep], [data-motion-keep] *) { animation: none !important; }
+/* Slow zoom: frozen where it is, so pressing the button does not make the picture jump. */
+html[data-motion-still~="slides"] .uk-animation-kenburns:not([data-motion-keep], [data-motion-keep] *) { animation-play-state: paused !important; }
+html[data-motion-still~="scroll"] { scroll-behavior: auto !important; }
+
+[data-motion-toggle][hidden] { display: none !important; }
+/* Two selectors deep, so the rule beats .uk-button whatever the stylesheet order. */
+[data-motion-toggle] .motioncontrol-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 24px; min-height: 24px; }
+[data-motion-toggle] .motioncontrol-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.motioncontrol-toggle svg { display: block; flex: none; }
+html[data-motion="reduced"] .motioncontrol-toggle__pause,
+html:not([data-motion="reduced"]) .motioncontrol-toggle__play { display: none; }
