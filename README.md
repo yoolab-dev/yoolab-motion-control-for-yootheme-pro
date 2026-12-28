@@ -50,6 +50,9 @@ sets no cookies and sends nothing to any server.
 3. **Optional: keep one element moving.** Add `data-motion-keep="1"` to its *Attributes* field. It covers
    everything inside the element.
 
+On Joomla with caching on, clear the cache after saving (**System → Clear Cache**), as for every YOOtheme setting:
+YOOtheme saves without clearing it, so visitors get the old settings until the cache expires.
+
 The builder preview always shows the animations, so editors see what they are editing.
 
 ## Accessibility
@@ -75,6 +78,9 @@ with WCAG or any law; that depends on the whole site.
 The script is small and printed inside `<head>`, because it has to run before UIkit starts. It is marked so that
 LiteSpeed Cache, Cloudflare Rocket Loader and WP Rocket leave it alone. If another tool delays it anyway, it
 takes over the page when it arrives; until then the page may move.
+
+Tested with Autoptimize, LiteSpeed Cache (delayed JavaScript), Flying Scripts, WP-Optimize and WP Super Cache, and
+with Joomla's conservative and progressive caching. WP Rocket was not tested.
 
 ## Removing it
 
