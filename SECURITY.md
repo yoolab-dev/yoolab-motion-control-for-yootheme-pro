@@ -12,7 +12,7 @@ unless you ask otherwise.
 
 ## Supported versions
 
-There is no release yet. From the first one on, only the latest release gets security fixes.
+Only the latest release gets security fixes.
 
 ## Scope notes
 

@@ -4,7 +4,8 @@ Lets visitors stop the motion on a YOOtheme Pro site, on WordPress and Joomla. P
 less motion get a still page from the first paint, and everyone gets a button that pauses and resumes
 animations. Open source (MIT).
 
-**Status:** in development, not released yet.
+**Status:** 0.1.0, first release. Install the zip for your CMS from the
+[latest release](https://github.com/yoolab-dev/yoolab-motion-control-for-yootheme-pro/releases/latest).
 
 YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them;
 it only uses the public extension points of YOOtheme Pro and UIkit and ships no YOOtheme code.

@@ -6,6 +6,9 @@
 #   default, header, limited: the public page with those settings (front.e2e.js)
 #   builder: the element, the settings panel and the header fields in the customizer (builder.e2e.js)
 #   embeds: real YouTube and Vimeo background players; needs the internet, so not part of "all" (embeds.e2e.js)
+#
+# VERSION=0.1.0 tests the zips of that version already in dist/ instead of building 0.0.0-dev.
+# BROWSER=firefox or webkit (Safari's engine) runs Playwright's container image instead of Chrome.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 here="$PWD"
@@ -15,7 +18,11 @@ modes="${2:-all}"
 [[ "$sites" == all ]] && sites="wordpress joomla joomla54"
 [[ "$modes" == all ]] && modes="default header limited builder"
 slug=yoolab-motion-control-for-yootheme-pro
-version=0.0.0-dev
+version="${VERSION:-0.0.0-dev}"
+browser="${BROWSER:-chrome}"
+# Playwright's image and the playwright-core of the same release.
+playwright_image="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199}"
+playwright_core="${PLAYWRIGHT_CORE:-/usr/lib/node_modules/playwright-core}"
 cli="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
 session="motioncontrol-$$"
 
@@ -26,7 +33,7 @@ mkdir "$work/.playwright" # own playwright-cli workspace: other projects' browse
 cleanup() { (cd "$work" && "$cli" -s="$session" close >/dev/null 2>&1) || true; rm -rf "$work"; }
 trap cleanup EXIT
 
-"$root/bin/build.sh" all "$version" >/dev/null
+[[ -n "${VERSION:-}" ]] || "$root/bin/build.sh" all "$version" >/dev/null
 
 install_plugin() { # <site>
     if [[ "$1" == wordpress ]]; then
@@ -54,7 +61,18 @@ fixtures() { # <site> <mode>: prints "<slug> <path>" lines
 }
 
 declare -A base=([wordpress]=http://localhost:8710 [joomla]=http://localhost:8720 [joomla54]=http://localhost:8721)
-(cd "$work" && "$cli" -s="$session" open about:blank >/dev/null)
+[[ "$browser" != chrome ]] || (cd "$work" && "$cli" -s="$session" open about:blank >/dev/null)
+
+run_code() { # <code>: prints the browser's answer
+    if [[ "$browser" == chrome ]]; then
+        (cd "$work" && taskset -c 0-7 "$cli" -s="$session" run-code "$1")
+    else
+        printf '%s' "$1" >"$work/code.js"
+        docker run --rm --network host --cpuset-cpus 0-7 --cap-drop ALL --security-opt no-new-privileges --shm-size 1g \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$playwright_core:/pw:ro" -v "$here/browser.cjs:/browser.cjs:ro" \
+            -v "$work/code.js:/code.js:ro" "$playwright_image" node /browser.cjs "$browser" /code.js
+    fi
+}
 failed=0
 total=0
 for site in $sites; do
@@ -74,7 +92,7 @@ for site in $sites; do
         code="${code//BASE_URL/"${base[$site]}"}"
         code="${code//PAGE/"$page"}"
         code="${code//MODE/$mode}"
-        (cd "$work" && taskset -c 0-7 "$cli" -s="$session" run-code "$code" >out.txt 2>&1) || true
+        run_code "$code" >"$work/out.txt" 2>&1 || true
         if ! json="$(grep -m1 -E '^"\[' "$work/out.txt" | jq -r fromjson)" || [[ -z "$json" ]]; then
             echo "FAIL $site $mode: no result"; head -c 1500 "$work/out.txt"; failed=1
             continue
