@@ -57,6 +57,8 @@ fixtures() { # <site> <mode>: prints "<slug> <path>" lines
         compose --profile tools run --rm -T wp-cli wp eval-file /e2e/wordpress-fixtures.php "$2" 2>/dev/null
     else
         compose exec -T -u www-data "$1" php /tmp/e2e/joomla-fixtures.php "$2"
+        # The fixture writes to the database; with caching on, Joomla would keep the old template style.
+        compose exec -T -u www-data "$1" php cli/joomla.php cache:clean >/dev/null
     fi
 }
 

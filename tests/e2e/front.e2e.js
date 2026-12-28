@@ -7,13 +7,19 @@ async main => {
   const browser = main.context().browser();
   const SCRIPT = /<script[^>]*id="yoolab-motion"[^>]*>([\s\S]*?)<\/script>/;
 
+  // Optimisers that delay scripts load UIkit on the visitor's first move, so the checks make one.
+  async function open(page, scripts = true) {
+    await page.goto(url); await page.mouse.move(5, 5); await page.mouse.move(8, 8);
+    if (scripts) await page.waitForFunction(() => window.UIkit && window.UIkit._initialized, null, { timeout: 8000 });
+    await page.waitForTimeout(700);
+  }
   // rewrite: changes the HTML the way another tool would.
   async function scenario(name, { reduce = false, rewrite = null, ...options }, fn) {
     const ctx = await browser.newContext({ reducedMotion: reduce ? 'reduce' : 'no-preference', viewport: { width: 1280, height: 800 }, ...options });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
     if (rewrite) await page.route(u => u.href === url, async route => { const r = await route.fetch(); const html = await r.text(); const next = rewrite(html); if (next === html) errors.push(`${name}: nothing rewritten`); await route.fulfill({ response: r, body: next }); });
-    try { await page.goto(url); await page.waitForTimeout(700); await fn(page, name); } catch (e) { check(`${name}: ran`, false, e.message.slice(0, 200)); } finally { await ctx.close(); }
+    try { await open(page, options.javaScriptEnabled !== false); await fn(page, name); } catch (e) { check(`${name}: ran`, false, e.message.slice(0, 200)); } finally { await ctx.close(); }
   }
 
   const state = page => page.evaluate(() => {
@@ -98,12 +104,16 @@ async main => {
       const before = (await state(page)).show; await at(page, 'show'); await page.evaluate(() => document.querySelector('#show [uk-slidenav-next]').click()); await page.waitForTimeout(900);
       const after = await state(page);
       check(`${name}: arrows still work, changes are announced`, after.show !== before && after.live === 'polite', after);
-      await page.goto(url); await page.waitForTimeout(700);
+      const dragged = (await state(page)).show; const at0 = await page.evaluate(() => { const r = document.querySelector('#show .uk-slideshow-items').getBoundingClientRect(); return { x: r.left + r.width * 0.7, y: r.top + r.height * 0.3 }; });
+      await page.mouse.move(at0.x, at0.y); await page.mouse.down(); for (let i = 1; i <= 10; i++) { await page.mouse.move(at0.x - i * 30, at0.y); await page.waitForTimeout(20); } await page.mouse.up(); await page.waitForTimeout(900);
+      check(`${name}: dragging still works`, (await state(page)).show !== dragged, dragged);
+      await open(page);
       check(`${name}: choice survives a new page`, await changes(page, 'show') === 0 && await label() === 'Play animations');
       await top(page); await page.focus('#t-toggle button >> nth=1'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
       await at(page, 't-video'); await page.waitForTimeout(700); const v = await state(page);
       check(`${name}: keyboard gives motion back`, v.playing && v.live === 'off' && await changes(page, 'show') >= 2 && await follows(page, 'parallax', '#parallax'), v);
     });
+    await scenario('touch', { hasTouch: true, viewport: { width: 390, height: 800 } }, async (page, name) => { await page.tap('#t-toggle button >> nth=0'); await page.waitForTimeout(700); check(`${name}: a tap pauses`, await changes(page, 'show') === 0); });
     await scenario('against the system', { reduce: true }, async (page, name) => { await press(page, 1); check(`${name}: visitor can choose motion`, await changes(page, 'show') >= 2); });
     await scenario('no JavaScript', { javaScriptEnabled: false }, async (page, name) => { check(`${name}: button stays hidden`, await page.locator('#t-toggle button').first().isHidden()); });
     await scenario('head', {}, async (page, name) => {
