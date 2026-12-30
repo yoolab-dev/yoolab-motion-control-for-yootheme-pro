@@ -7,6 +7,7 @@
     <version>{{VERSION}}</version>
     <description>Pauses autoplay, parallax, background videos and entrance animations for visitors who ask for less motion, and gives everyone a pause button. Not affiliated with YOOtheme GmbH.</description>
     <creationDate>{{DATE}}</creationDate>
+    <copyright>(C) 2026 Yoolab</copyright>
     <license>MIT</license>
     <namespace path="src">Joomla\Plugin\System\MotionControl</namespace>
     <scriptfile>script.php</scriptfile>
