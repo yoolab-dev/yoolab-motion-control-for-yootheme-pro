@@ -19,9 +19,20 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
 | WordPress | 6.4 |
 | Joomla | 5.4.12 or 6.2.2 |
-| PHP | 8.3 |
+| PHP | 8.4 |
 
 Without YOOtheme Pro active, the plugin does nothing.
+
+## Updates
+
+- **Joomla** shows new versions under *System → Update → Extensions*.
+- **WordPress** shows them on the plugins screen from 0.2.0 on, with "update now" and automatic updates (off until you turn
+  them on). Coming from 0.1.0, install the new zip by hand, once.
+- Neither CMS installs a file that does not match the checksum of the release. Check a download yourself: `SHA256SUMS`, or
+  `gh attestation verify <file> --repo yoolab-dev/yoolab-motion-control-for-yootheme-pro` (from 0.2.0).
+
+If a file of the plugin is missing or a part of it fails, the page moves as it does without the plugin, and the PHP error log
+gets one line that names the reason.
 
 ## What stops
 
@@ -106,7 +117,7 @@ html[data-motion="reduced"] .my-animation { animation: none; }
 
 ```bash
 composer install
-composer check               # pint, PHPStan (PHP 8.3 floor), Pest, node --test
+composer check               # pint, PHPStan (PHP 8.4 floor), Pest, node --test
 bin/build.sh all 0.0.0-dev   # zips in dist/
 tests/e2e/run.sh             # browser suite, local only: see tests/e2e/README.md
 ```

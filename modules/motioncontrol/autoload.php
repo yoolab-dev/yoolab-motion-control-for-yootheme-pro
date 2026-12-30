@@ -30,3 +30,8 @@ foreach (['content', 'template'] as $name) {
     is_file($file) && str_ends_with(rtrim((string) file_get_contents($file)), '// end') || throw new RuntimeException("Missing file or part of it: {$name}.php");
 }
 is_array(require __DIR__ . '/elements/motioncontrol_toggle/element.php') || throw new RuntimeException('Damaged file: element.php');
+// Read here, before YOOtheme registers anything of them: half of the plugin would show a button that does nothing.
+foreach (['motioncontrol', defined('ABSPATH') ? 'motioncontrol-wordpress' : 'motioncontrol-joomla'] as $module) {
+    $file = dirname(__DIR__) . "/{$module}/bootstrap.php";
+    is_file($file) && is_array(require $file) || throw new RuntimeException("Missing file or part of it: {$module}/bootstrap.php");
+}

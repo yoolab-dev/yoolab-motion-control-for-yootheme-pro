@@ -32,10 +32,11 @@ async main => {
     const before = await toggles.count();
     // The element list is drawn again while the preview loads: a click during that is lost, so repeat it.
     const search = page.getByRole('searchbox').first();
-    for (let i = 0; i < 5 && !await search.isVisible(); i++) {
+    for (let i = 0; i < 12 && !await search.isVisible(); i++) {
       await page.getByRole('link', { name: 'Add Element', exact: true }).last().click({ timeout: 5000 }).catch(() => {});
       await search.waitFor({ timeout: 3000 }).catch(() => {});
     }
+    if (!await search.isVisible()) check('picker opens', false, (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 600));
     await page.getByRole('searchbox').first().fill('Motion');
     const icon = page.getByRole('img', { name: 'Motion Toggle' });
     await icon.waitFor({ timeout: 10000 });
