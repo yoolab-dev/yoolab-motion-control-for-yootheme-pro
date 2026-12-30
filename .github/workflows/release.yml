@@ -71,6 +71,7 @@ jobs:
             dist/*.zip
             dist/*.json
             dist/*.xml
+            dist/SHA256SUMS
 
       - name: Create the draft release
         env:
