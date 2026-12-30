@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MotionControl\Listener;
 
+use MotionControl\Guard;
 use MotionControl\Runtime;
 use MotionControl\Settings;
 use YOOtheme\Config;
@@ -18,6 +19,11 @@ final class LoadHead
     ) {}
 
     public function handle(): void
+    {
+        Guard::run('head', $this->load(...));
+    }
+
+    private function load(): void
     {
         $assets = dirname(__DIR__, 2) . '/assets';
         $this->metadata->set(Runtime::STYLE, ['href' => "{$assets}/motion.css", 'version' => Runtime::version("{$assets}/motion.css")]);

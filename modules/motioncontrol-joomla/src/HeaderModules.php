@@ -6,6 +6,7 @@ namespace MotionControl\Joomla;
 
 use Joomla\CMS\Document\Document;
 use Joomla\CMS\Document\HtmlDocument;
+use MotionControl\Guard;
 use MotionControl\Header;
 use MotionControl\Settings;
 use YOOtheme\Config;
@@ -26,6 +27,11 @@ final class HeaderModules
     /** @param object $event Joomla\CMS\Event\Module\AfterCleanModuleListEvent */
     public function handle($event): void
     {
+        Guard::run('header', fn() => $this->add($event));
+    }
+
+    private function add(object $event): void
+    {
         // Same guard as YOOtheme's LoadModules: it only lays out modules for HTML pages.
         if ($this->config->get('app.isAdmin') || !$this->config->get('theme.active') || !$this->document instanceof HtmlDocument
             || !method_exists($event, 'getModules') || !method_exists($event, 'setArgument')) {
@@ -38,6 +44,10 @@ final class HeaderModules
         }
 
         $modules = $event->getModules();
+        if (!is_array($modules)) {
+            return;
+        }
+        $modules = array_values(array_filter($modules, is_object(...)));
         $content = Header::markup(Settings::fromArray($this->config->get('~theme.' . Settings::KEY)), (bool) $this->config->get('app.isCustomizer'));
 
         foreach ($placements as $i => [$position, $edge]) {
@@ -53,7 +63,7 @@ final class HeaderModules
                 'params' => json_encode(['layout' => 'blank']),
             ];
             $modules = Header::insert(
-                array_values($modules),
+                $modules,
                 $module,
                 $edge,
                 static fn(object $m): bool => ($m->position ?? null) === $position,

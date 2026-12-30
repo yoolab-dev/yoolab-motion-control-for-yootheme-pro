@@ -24,4 +24,6 @@ Only the latest release gets security fixes.
   through YOOtheme, which adds Joomla's nonce. A policy without a nonce or `unsafe-inline` blocks the script,
   and the page then moves as it does without the plugin.
 - **Data:** one `localStorage` entry (`yoolab-motion`: `reduced` or `full`) in the visitor's browser. No cookies, no
-  external requests, no logs with user data.
+  logs with user data. The visitor's browser asks nobody but the site. The one request to another server is the update check:
+  the site asks GitHub for new versions (WordPress twice a day at most, Joomla through its own updater), and the downloaded
+  file must match the checksum of the release.

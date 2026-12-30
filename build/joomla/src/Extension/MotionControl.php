@@ -20,11 +20,27 @@ final class MotionControl extends CMSPlugin implements SubscriberInterface
         return ['onAfterInitialise' => ['onAfterInitialise', Priority::LOW]];
     }
 
+    /** A fault or a damaged installation (an interrupted update) costs the plugin: the page moves as it does without it. */
     public function onAfterInitialise(): void
     {
         // YOOtheme Pro is not installed: stay inert.
-        if (class_exists(Application::class, false)) {
-            Application::getInstance()->load(dirname(__DIR__, 2) . '/modules/*/bootstrap.php');
+        if (!class_exists(Application::class, false)) {
+            return;
+        }
+
+        try {
+            $modules = dirname(__DIR__, 2) . '/modules/';
+            foreach (['motioncontrol/autoload.php', 'motioncontrol/bootstrap.php', 'motioncontrol-joomla/bootstrap.php'] as $file) {
+                // Requiring a missing file ends the request; no catch would see it.
+                is_file($modules . $file) || throw new \RuntimeException('Missing file: ' . $file);
+            }
+            require_once $modules . 'motioncontrol/autoload.php';
+
+            // The adapter first: cut short, it stops here, before anything of the plugin is registered.
+            Application::getInstance()->load($modules . 'motioncontrol-joomla/bootstrap.php')->load($modules . 'motioncontrol/bootstrap.php');
+        } catch (\Throwable $e) {
+            // Self-contained: no class of ours can be relied on here.
+            error_log('motioncontrol ' . json_encode(['event' => 'failed', 'level' => 'error', 'where' => 'boot', 'error' => $e::class, 'message' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
         }
     }
 }

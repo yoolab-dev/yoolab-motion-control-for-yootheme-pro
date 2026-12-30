@@ -21,7 +21,8 @@ return [
 
     'extend' => [
         Builder::class => function (Builder $builder): void {
-            $builder->addTypePath(Path::get('./elements/*/element.php', __DIR__));
+            // Without the element YOOtheme skips the button.
+            Guard::run('element', static fn() => $builder->addTypePath(Path::get('./elements/*/element.php', __DIR__)));
         },
     ],
 ];

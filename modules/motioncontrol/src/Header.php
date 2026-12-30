@@ -44,8 +44,8 @@ final class Header
     /**
      * Inserts the field into a panel's field map, after YOOtheme's social-icon fields (or at the end).
      *
-     * @param array<string, mixed> $fields
-     * @return array<string, mixed>
+     * @param array<array-key, mixed> $fields
+     * @return array<array-key, mixed>
      */
     public static function addFields(array $fields, bool $mobile): array
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MotionControl\Wordpress;
 
+use MotionControl\Guard;
 use MotionControl\Header;
 use MotionControl\Settings;
 use YOOtheme\Config;
@@ -27,13 +28,17 @@ final class HeaderItem
      */
     public function isActive($active, $sidebar): bool
     {
-        return (bool) $active || (self::front() && $this->edges((string) $sidebar) !== []);
+        return (bool) $active || Guard::run('header', fn(): bool => self::front() && $this->edges((string) $sidebar) !== [], false);
     }
 
     /** @param int|string $sidebar */
     public function append($sidebar): void
     {
-        $sidebar = (string) $sidebar;
+        Guard::run('header', fn() => $this->add((string) $sidebar));
+    }
+
+    private function add(string $sidebar): void
+    {
         // YOOtheme internals changed (class or property gone): show nothing rather than break the header.
         if (!self::front() || !class_exists(WidgetsListener::class) || !property_exists(WidgetsListener::class, 'widgets')) {
             return;

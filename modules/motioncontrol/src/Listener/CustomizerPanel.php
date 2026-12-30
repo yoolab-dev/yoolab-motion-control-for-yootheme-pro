@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MotionControl\Listener;
 
+use MotionControl\Guard;
 use MotionControl\Header;
 use MotionControl\Settings;
 use YOOtheme\Config;
@@ -17,6 +18,11 @@ final class CustomizerPanel
 
     /** `customizer.init`, after YOOtheme builds its own panels. */
     public function handle(): void
+    {
+        Guard::run('customizer', $this->add(...));
+    }
+
+    private function add(): void
     {
         // The form shows what is in effect, also before the first save; YOOtheme exports ~theme after this event.
         // Not through `theme.defaults`: on Joomla YOOtheme skips loading its theme when `theme` is not empty.
