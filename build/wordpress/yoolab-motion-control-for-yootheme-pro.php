@@ -4,9 +4,10 @@
  * Plugin URI: https://github.com/yoolab-dev/yoolab-motion-control-for-yootheme-pro
  * Description: Pauses autoplay, parallax, background videos and entrance animations for visitors who ask for less motion, and gives everyone a pause button. Not affiliated with YOOtheme GmbH.
  * Version: {{VERSION}}
- * Author: Lucas C.S.
- * Author URI: https://github.com/lucascouts
+ * Author: Yoolab
+ * Author URI: https://yoolab.dev
  * License: MIT
+ * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-motion-control-for-yootheme-pro
  * Requires at least: 6.4
  * Requires PHP: 8.4
