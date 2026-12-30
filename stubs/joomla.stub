@@ -46,7 +46,7 @@ namespace Joomla\CMS\Plugin {
     abstract class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface
     {
         /** @param array<mixed> $config */
-        public function __construct(\Joomla\Event\DispatcherInterface $dispatcher, array $config = []) {}
+        public function __construct(array $config = []) {}
         public function setApplication(\Joomla\CMS\Application\CMSApplication $application): void {}
     }
 
@@ -73,7 +73,6 @@ namespace Joomla\Event {
         public const LOW = -2;
     }
 
-    interface DispatcherInterface {}
 }
 
 namespace Joomla\CMS\Installer {

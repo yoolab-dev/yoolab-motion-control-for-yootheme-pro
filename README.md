@@ -17,7 +17,7 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 | | Minimum |
 |---|---|
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
-| WordPress | 6.4 |
+| WordPress | 6.7 |
 | Joomla | 5.4.12 or 6.2.2 |
 | PHP | 8.4 |
 

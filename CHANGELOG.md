@@ -10,6 +10,7 @@ stays on 0.1.0, which keeps working but gets no more updates, security fixes inc
 
 ### Changed
 
+- **WordPress 6.7 or newer is required** (it was 6.4).
 - **PHP 8.4 or newer is required** (it was 8.3). Neither CMS installs this version on an older PHP.
 - **Author:** Yoolab (https://yoolab.dev, hello@yoolab.dev) in the plugin headers and the licence. Nothing changes on your site.
 
@@ -26,6 +27,7 @@ stays on 0.1.0, which keeps working but gets no more updates, security fixes inc
 - **A fault in the plugin no longer takes the page down.** After an interrupted update, for example, the page moves as it
   does without the plugin, and the PHP error log names the reason. Administrators of WordPress see a notice when the plugin
   could not start. Running out of memory or time cannot be caught this way.
+- **Joomla shows when an update fixes a vulnerability**, also to a site that skipped the release with the fix.
 
 ## [0.1.0] - 2026-12-28
 
