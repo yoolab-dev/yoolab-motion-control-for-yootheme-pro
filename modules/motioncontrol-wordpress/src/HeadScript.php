@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MotionControl\Wordpress;
 
+use MotionControl\Guard;
 use MotionControl\Runtime;
 use YOOtheme\Metadata;
 
@@ -16,6 +17,11 @@ final class HeadScript
     public function __construct(private readonly Metadata $metadata) {}
 
     public function print(): void
+    {
+        Guard::run('script', $this->output(...));
+    }
+
+    private function output(): void
     {
         $script = $this->metadata->get(Runtime::SCRIPT);
         if ($script === null) {

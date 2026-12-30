@@ -9,17 +9,27 @@
  * License: MIT
  * Text Domain: yoolab-motion-control-for-yootheme-pro
  * Requires at least: 6.4
- * Requires PHP: 8.3
+ * Requires PHP: 8.4
+ * Update URI: https://github.com/yoolab-dev/yoolab-motion-control-for-yootheme-pro
  */
 
 defined('ABSPATH') || exit();
 
-use YOOtheme\Application;
+// First and on its own, so a release that breaks can still be replaced from the dashboard. Not in a WordPress.org build.
+if (is_file(__DIR__ . '/modules/motioncontrol-wordpress/src/Updates.php')) {
+    require_once __DIR__ . '/modules/motioncontrol-wordpress/src/Updates.php';
+    (new \MotionControl\Wordpress\Updates(
+        plugin_basename(__FILE__),
+        'https://github.com/yoolab-dev/yoolab-motion-control-for-yootheme-pro',
+        'yoolab-motion-control-for-yootheme-pro',
+        'Yoolab Motion Control for YOOtheme Pro',
+    ))->register();
+}
 
 // Based on the YOOtheme Starter Plugin entry file (MIT, see NOTICE).
 add_action('after_setup_theme', function () {
     // YOOtheme Pro is not the active theme: stay inert, tell administrators why.
-    if (!class_exists(Application::class, false)) {
+    if (!class_exists(\YOOtheme\Application::class, false)) {
         add_action('admin_notices', function () {
             if (current_user_can('activate_plugins')) {
                 printf(
@@ -32,7 +42,27 @@ add_action('after_setup_theme', function () {
         return;
     }
 
-    require __DIR__ . '/vendor/autoload.php';
+    try {
+        foreach (['motioncontrol/autoload.php', 'motioncontrol/bootstrap.php', 'motioncontrol-wordpress/bootstrap.php'] as $file) {
+            // Requiring a missing file ends the request; no catch would see it.
+            is_file(__DIR__ . '/modules/' . $file) || throw new \RuntimeException('Missing file: ' . $file);
+        }
+        require_once __DIR__ . '/modules/motioncontrol/autoload.php';
 
-    Application::getInstance()->load(__DIR__ . '/modules/*/bootstrap.php');
+        // The adapter first: cut short, it stops here, before anything of the plugin is registered.
+        \YOOtheme\Application::getInstance()->load(__DIR__ . '/modules/motioncontrol-wordpress/bootstrap.php')->load(__DIR__ . '/modules/motioncontrol/bootstrap.php');
+    } catch (\Throwable $e) {
+        // A fault or a damaged installation (an interrupted update) costs the plugin: the page moves as it does without it.
+        // Self-contained: no class of ours can be relied on here.
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one structured line per fault, not debug output.
+        error_log('motioncontrol ' . json_encode(['event' => 'failed', 'level' => 'error', 'where' => 'boot', 'error' => $e::class, 'message' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+        add_action('admin_notices', function () {
+            if (current_user_can('activate_plugins')) {
+                printf(
+                    '<div class="notice notice-error"><p>%s</p></div>',
+                    esc_html__('Yoolab Motion Control for YOOtheme Pro could not start: pages move as they do without it, and the pause button is missing. The PHP error log has the reason; installing the plugin again usually repairs it.', 'yoolab-motion-control-for-yootheme-pro'),
+                );
+            }
+        });
+    }
 }, 20);

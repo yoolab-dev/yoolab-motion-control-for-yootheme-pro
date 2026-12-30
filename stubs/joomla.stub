@@ -43,9 +43,9 @@ namespace Joomla\CMS\Document {
 }
 
 namespace Joomla\CMS\Plugin {
-    abstract class CMSPlugin
+    abstract class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface
     {
-        /** @param array<string, mixed> $config */
+        /** @param array<mixed> $config */
         public function __construct(\Joomla\Event\DispatcherInterface $dispatcher, array $config = []) {}
         public function setApplication(\Joomla\CMS\Application\CMSApplication $application): void {}
     }

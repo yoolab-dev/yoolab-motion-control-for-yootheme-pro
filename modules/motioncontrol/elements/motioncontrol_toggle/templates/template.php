@@ -6,6 +6,7 @@
  * @var YOOtheme\View        $this
  */
 
+use MotionControl\Guard;
 use MotionControl\Settings;
 use MotionControl\Toggle;
 
@@ -16,20 +17,20 @@ if (!defined('ABSPATH')) {
     defined('_JEXEC') || exit;
 }
 
-// Variables below are local to YOOtheme's View::render() scope, not globals.
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+// After a fault the page goes on without the button.
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- YOOtheme's element builder escapes attributes; Toggle::button() escapes every value.
+echo Guard::run('toggle', function () use ($props, $attrs): string {
+    // Hidden until motion.js runs: without JavaScript the button could not work. The builder always shows it.
+    $el = $this->el('div', [
+        'data-motion-toggle' => true,
+        'hidden' => !app(YOOtheme\Config::class)->get('app.isCustomizer'),
+    ]);
 
-// Hidden until motion.js runs: without JavaScript the button could not work. The builder always shows it.
-$el = $this->el('div', [
-    'data-motion-toggle' => true,
-    'hidden' => !app(YOOtheme\Config::class)->get('app.isCustomizer'),
-]);
+    return (string) $el($props, $attrs, Toggle::button(
+        Toggle::text($props['label_pause'] ?? null, Settings::LABEL_PAUSE),
+        Toggle::text($props['label_play'] ?? null, Settings::LABEL_PLAY),
+        ($props['variant'] ?? 'button') !== 'icon',
+    ));
+}, '');
 
-$button = Toggle::button(
-    Toggle::text($props['label_pause'] ?? null, Settings::LABEL_PAUSE),
-    Toggle::text($props['label_play'] ?? null, Settings::LABEL_PLAY),
-    ($props['variant'] ?? 'button') !== 'icon',
-);
-
-// YOOtheme's element builder escapes attributes; Toggle::button() escapes every value.
-echo $el($props, $attrs, $button); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+// end
