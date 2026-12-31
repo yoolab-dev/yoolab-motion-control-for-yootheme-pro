@@ -1,0 +1,9 @@
+{
+  "name": "motioncontrol-dev",
+  "private": true,
+  "description": "Dev-only tooling for Yoolab Motion Control for YOOtheme Pro (not shipped in the plugin).",
+  "license": "MIT",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}
