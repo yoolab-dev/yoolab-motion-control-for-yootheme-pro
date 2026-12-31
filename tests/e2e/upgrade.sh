@@ -94,7 +94,7 @@ for site in $sites; do
     sleep 3 # OPcache
     check "$site without the plugin: nothing of it" works "$site" "$none"
 
-    install_zip "$site" "$work/from/$slug-$kind-$from.zip"
+    install_zip "$site" "$work/from/$slug-$kind-$from.zip" || { echo "FAIL $site: $from does not install: $said"; exit 1; }
     switch "$site" on
     sleep 3
     check "$site $from installed" [ "$(installed "$site")" = "$from active" ]
@@ -109,7 +109,7 @@ for site in $sites; do
     check "$site on ${below[$site]}: $version is refused, $from stays" [ "$(installed "$site")" = "$from active" ]
 
     since="$(log_mark "$site")"
-    install_zip "$site" "$root/dist/$slug-$kind-$version.zip"
+    install_zip "$site" "$root/dist/$slug-$kind-$version.zip" || { echo "FAIL $site: the zip does not install: $said"; exit 1; }
     sleep 3
     check "$site $version installed over it, still on" [ "$(installed "$site")" = "$version active" ]
     check "$site layouts untouched" [ "$(layouts "$site")" = "$before" ]

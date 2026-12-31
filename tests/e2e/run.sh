@@ -135,7 +135,7 @@ checks() { # <mode> [part]: runs the mode's file in the browser and tells what i
 
 runs "$site"
 since="$(log_mark "$site")"
-install_zip "$site" "$root/dist/$slug-$(cms "$site")-$VERSION.zip"
+install_zip "$site" "$root/dist/$slug-$(cms "$site")-$VERSION.zip" || { echo "FAIL $site: the zip does not install: $said"; exit 1; }
 for mode in $modes; do
     if [[ "$mode" == a11y ]]; then
         off=1
