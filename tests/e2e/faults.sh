@@ -3,14 +3,14 @@
 # fault is thrown at the start of one of the plugin's own functions, or a file is missing or cut short, in the lab's copy.
 # All of it is undone again, also when the script stops.
 #
-# Usage: tests/e2e/faults.sh <wordpress|joomla|joomla54>   (after run.sh, which installs the plugin)
+# Usage: tests/e2e/faults.sh <a site of lib.sh>   (after run.sh, which installs the plugin)
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 site="$1"
-plugin="${folder[$site]}"
+plugin="$(folder "$site")"
 core=modules/motioncontrol
-adapter="$core-$([[ $site == wordpress ]] && echo wordpress || echo joomla)"
+adapter="$core-$(cms "$site")"
 fixtures "$site" header >/dev/null
 url="$(page_url "$site")"
 
@@ -47,9 +47,9 @@ expect healthy "$healthy"
 while read -r file function script style element header; do
     [[ "$file" != adapter/* ]] || file="$adapter/src/${file#adapter/}"
     [[ "$file" == modules/* ]] || file="$core/src/$file"
-    [[ "$file" != */HeadScript || "$site" == wordpress ]] || continue
-    [[ "$file" != */HeaderItem || "$site" == wordpress ]] || continue
-    [[ "$file" != */HeaderModules || "$site" != wordpress ]] || continue
+    [[ "$file" != */HeadScript || "$site" == wordpress* ]] || continue
+    [[ "$file" != */HeaderItem || "$site" == wordpress* ]] || continue
+    [[ "$file" != */HeaderModules || "$site" != wordpress* ]] || continue
     inject "$file.php" "$function" || { check "$site $file::$function exists" false; continue; }
     expect "fault in $file::$function" "script:$script style:$style element:$element header:$header" '"event":"failed"'
     repair
@@ -66,7 +66,7 @@ adapter/HeadScript output 0 1 2 2
 adapter/HeaderItem edges 1 1 2 0
 adapter/HeaderModules add 1 1 2 0
 FAULTS
-if [[ "$site" == wordpress ]]; then
+if [[ "$site" == wordpress* ]]; then
     check "$site healthy: the panel is there" has "$(customizer)" yoolab-motion
     inject "$core/src/Listener/CustomizerPanel.php" add
     out="$(customizer)"
@@ -76,11 +76,11 @@ if [[ "$site" == wordpress ]]; then
 fi
 
 mapfile -t files < <(cd "$root" && find "$core" "$adapter" -name '*.php' ! -name Updates.php | sort)
-[[ "$site" == wordpress ]] || files+=(src/Extension/MotionControl.php)
+[[ "$site" == wordpress* ]] || files+=(src/Extension/MotionControl.php)
 for file in "${files[@]}" "$core/assets/motion.js" "$core/assets/motion.css" modules; do # an update that stopped halfway
     hide "$file"
     expect "without $file" "$none" '"where":"boot"'
-    [[ "$site" != wordpress ]] || check "$site without $file: the owner is told" has "$(wp --user=admin eval 'do_action("admin_notices");')" 'could not start'
+    [[ "$site" != wordpress* ]] || check "$site without $file: the owner is told" has "$(wp --user=admin eval 'do_action("admin_notices");')" 'could not start'
     repair
 done
 for file in "${files[@]}"; do

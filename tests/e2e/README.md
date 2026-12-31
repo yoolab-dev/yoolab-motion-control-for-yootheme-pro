@@ -4,12 +4,13 @@ Run against real WordPress and Joomla sites with YOOtheme Pro, so they run local
 commercial and never enters this repository or CI).
 
 ```bash
-tests/e2e/lab/setup.sh                # WordPress :8900, Joomla 6 :8901, Joomla 5.4 :8902
-tests/e2e/run.sh                      # builds the zips, installs them, every mode; the three sites at the same time
+npm ci                                # axe-core, for the mode a11y
+tests/e2e/lab/setup.sh                # WordPress :8900, Joomla 6 :8901, Joomla 5.4 :8902 on PHP 8.4; WordPress :8903 on 8.6, Joomla 6 :8904 on 8.5
+tests/e2e/run.sh                      # builds the zips, installs them, every mode; the five sites at the same time
 tests/e2e/run.sh wordpress limited    # one site, one mode
 tests/e2e/run.sh all embeds           # YouTube and Vimeo; needs the internet
-VERSION=0.1.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
-VERSION=0.2.0 tests/e2e/upgrade.sh    # over the last release, then an update offered and installed by the CMS
+VERSION=0.2.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
+VERSION=0.2.1 tests/e2e/upgrade.sh    # refused below the minimum, over the last release, then an update by the CMS
 BROWSER=webkit tests/e2e/run.sh       # Safari's engine (or firefox), in Playwright's container image
 tests/e2e/lab/compose.sh down -v   # remove the lab
 ```
@@ -18,14 +19,18 @@ tests/e2e/lab/compose.sh down -v   # remove the lab
 `run.sh` needs `playwright-cli` with Chrome. One run at a time: the modes change the sites' settings.
 
 A mode in which Chrome lost a file of the lab to a change in this machine's network (`net::ERR_NETWORK_CHANGED`: a Docker
-container started or stopped) is void: `run.sh` says so and runs it again. No other failure is repeated.
+container started or stopped) is void: `run.sh` says so and runs it again, three times at most. No other failure is repeated.
+
+While all this runs, PHP must log nothing about the plugin. The two sites on the newest PHP report everything, deprecations and
+notices too; what PHP says about other code is printed as a note.
 
 | Mode | What it proves |
 |---|---|
 | `default` | everything stops by default; also without the plugin's script (the baseline must move), with UIkit deferred, with our script delayed, without JavaScript, with the keyboard |
 | `header` | the button in the desktop and mobile header, with escaped labels |
 | `limited` | kinds the owner switched off keep moving |
-| `builder` | element, settings panel and header field in the customizer, saved and read back from the public page |
+| `a11y` | the page with the plugin off against on, for visitors with and without the wish for less motion, desktop and mobile: axe-core finds nothing more, Tab reaches the same elements in the same order plus the three buttons, a link that scrolls leaves the focus in the same place. The button with the keyboard alone: its name changes, the focus stays, the page stops and moves again |
+| `builder` | element, settings panel and header field in the customizer, saved and read back from the public page; each field has a name for a screen reader |
 | `faults` | runs with `header` in Chrome (`faults.sh`): files missing or cut short, functions that throw; the page stays whole |
 | `embeds` | real players start still, pause and play |
 
