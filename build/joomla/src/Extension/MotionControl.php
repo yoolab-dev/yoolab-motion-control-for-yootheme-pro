@@ -14,6 +14,7 @@ use YOOtheme\Application;
 // Based on the YOOtheme Starter Plugin entry file (MIT, see NOTICE).
 final class MotionControl extends CMSPlugin implements SubscriberInterface
 {
+    /** @return array<string, array{string, int}> */
     public static function getSubscribedEvents(): array
     {
         // YOOtheme boots on this event at Priority::HIGH. Site and administrator: the customizer runs in the latter.
