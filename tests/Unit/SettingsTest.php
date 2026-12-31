@@ -34,3 +34,13 @@ it('shows the defaults in the form and keeps what was saved', function () {
         'label_pause' => Settings::LABEL_PAUSE, 'label_play' => Settings::LABEL_PLAY])
         ->and(Settings::form(['videos' => false, 'label_play' => 'Tocar']))->toMatchArray(['slides' => true, 'videos' => false, 'label_play' => 'Tocar']);
 });
+
+it('takes the labels of the owner', function () {
+    $settings = Settings::fromArray(['label_pause' => ' Stop ', 'label_play' => 'Go']);
+
+    expect([$settings->labelPause, $settings->labelPlay])->toBe(['Stop', 'Go']);
+});
+
+it('knows five kinds of motion', function () {
+    expect(Settings::KINDS)->toBe(['slides', 'videos', 'parallax', 'entrance', 'scroll']);
+});

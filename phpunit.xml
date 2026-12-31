@@ -21,6 +21,7 @@
     <source>
         <include>
             <directory>modules/motioncontrol/src</directory>
+            <file>modules/motioncontrol-wordpress/src/Updates.php</file>
         </include>
     </source>
 </phpunit>
