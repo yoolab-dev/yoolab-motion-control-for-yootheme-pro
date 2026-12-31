@@ -58,8 +58,9 @@ final class CustomizerPanel
         }
         $fields["{$key}.slides"]['label'] = 'Motion to stop';
         $fields["{$key}.scroll"]['description'] = 'Stopped for visitors whose system asks for less motion, and for anyone who presses the button. To keep one element moving, add <code>data-motion-keep="1"</code> to its Attributes field.';
-        $fields["{$key}.label_pause"] = ['label' => 'Header button', 'description' => 'Label while the page moves. Choose the position in Layout → Header and Layout → Mobile, or place the Motion Toggle element in a layout.'];
-        $fields["{$key}.label_play"] = ['description' => 'Label while the page is still.'];
+        $fields["{$key}.label_pause"] = ['label' => 'Header button: pause label', 'description' => 'Label while the page moves. Choose the position in Layout → Header and Layout → Mobile, or place the Motion Toggle element in a layout.'];
+        // YOOtheme names a text field for screen readers by its label, so each of the two has its own.
+        $fields["{$key}.label_play"] = ['label' => 'Header button: play label', 'description' => 'Label while the page is still.'];
 
         return $fields;
     }
