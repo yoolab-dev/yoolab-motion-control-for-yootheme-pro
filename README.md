@@ -120,14 +120,21 @@ html[data-motion="reduced"] .my-animation { animation: none; }
 ```bash
 composer install
 composer check               # pint, PHPStan (PHP 8.4 floor), Pest, node --test
+composer mutate              # do the unit tests notice when the code is wrong? (needs Docker or pcov)
 bin/build.sh all 0.0.0-dev   # zips in dist/
-tests/e2e/run.sh             # browser suite, local only: see tests/e2e/README.md
+npm ci                       # axe-core, for the browser suite
+tests/e2e/run.sh             # browser suite, the keyboard and axe-core, local only: see tests/e2e/README.md
 ```
 
 `modules/motioncontrol` is shared by both CMSs; `modules/motioncontrol-wordpress` and
 `modules/motioncontrol-joomla` only place the script and the header button. The runtime
 (`modules/motioncontrol/assets/motion.js`) extends UIkit's components with `UIkit.mixin()` and relies on some of
 their internal methods, so run the browser suite on every YOOtheme Pro update.
+
+PHPStan reads WordPress's and Joomla's own code: `composer check` downloads Joomla's `libraries/` of both supported lines on
+its first run (`bin/joomla-source.sh`, pinned by checksum). A deprecation or a notice fails the unit tests on every PHP. The
+unit tests are tested too: `composer mutate` puts small faults into the code, one at a time, and fails when the tests notice
+too few of them ([`tests/mutation/README.md`](tests/mutation/README.md)).
 
 ## Licence
 

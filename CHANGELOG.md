@@ -2,6 +2,34 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **WordPress 7.2 or newer is required** (it was 6.7): only the newest WordPress version is supported from now on. A site
+  below it keeps the version it has and gets no more updates of this plugin, security fixes included, until WordPress is
+  updated. Joomla (5.4.12 on Joomla 5, 6.2.2 on Joomla 6) and PHP 8.4 stay.
+- **Joomla:** the update is no longer offered to a site on Joomla 6.0 or 6.1, lines Joomla no longer maintains; such a site
+  was offered it and then refused by the installer.
+- The code is now checked against WordPress's and Joomla's own code, on both Joomla lines, and for functions they have
+  deprecated; it was checked against signatures written by hand. Nothing changes on your site.
+- Development: a deprecation or a notice now fails the unit tests on every PHP. The test lab has two more sites, WordPress on
+  PHP 8.6 and Joomla 6 on PHP 8.5; the checks run on all five and fail when PHP reports anything about the plugin.
+- Development: the browser checks now compare the page without the plugin with the page with it, with the keyboard and
+  axe-core, for visitors with and without the wish for less motion, in Chrome, Firefox and WebKit. The button is used with
+  the keyboard alone.
+- Development: the unit tests are now tested themselves. `composer mutate` puts some 440 small faults into the core and the
+  update notice, one at a time, and fails when the tests notice fewer than 89 % of them.
+- Development: the upgrade test proves the refusal of each CMS one patch below its minimum (WordPress 7.1.9, Joomla 5.4.11 and
+  6.2.1). A browser run in which Chrome dropped a request, because a Docker network came or went on the machine, counts as
+  void and is repeated, three times at most.
+
+### Fixed
+
+- **Customizer:** the lists "Motion Toggle" (Layout → Header, Layout → Mobile) and "Style" (Motion Toggle element) have a name
+  for screen readers now; they said "combo box" and not which one. The two label fields in Settings → Motion Control have a
+  label each, "Header button: pause label" and "Header button: play label"; the second had none.
+
 ## [0.2.0] - 2026-12-30
 
 **This version needs PHP 8.4 or newer.** On Joomla, look under *System → System Information*; on WordPress, under
