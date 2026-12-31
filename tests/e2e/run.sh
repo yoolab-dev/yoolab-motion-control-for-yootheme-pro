@@ -23,7 +23,7 @@ browser="${BROWSER:-chrome}"
 # Playwright's image and the playwright-core of the same release.
 playwright_image="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199}"
 playwright_core="${PLAYWRIGHT_CORE:-/usr/lib/node_modules/playwright-core}"
-cli="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
+cli="${PLAYWRIGHT_CLI:-playwright-cli}"
 session="motioncontrol-$$"
 
 work="$(mktemp -d)"
