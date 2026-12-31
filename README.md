@@ -6,7 +6,7 @@ animations. Open source (MIT).
 
 **Website:** [yoolab.dev/plugins/motion-control](https://yoolab.dev/plugins/motion-control/) · **Guide:** [yoolab.dev/docs/motion-control](https://yoolab.dev/docs/motion-control/)
 
-**Status:** 0.1.0, first release. Install the zip for your CMS from the
+**Status:** early (0.x), tested on real sites. Install the zip for your CMS from the
 [latest release](https://github.com/yoolab-dev/yoolab-motion-control-for-yootheme-pro/releases/latest).
 
 YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them;
@@ -19,8 +19,8 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 | | Minimum |
 |---|---|
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
-| WordPress | 6.7 |
-| Joomla | 5.4.12 or 6.2.2 |
+| WordPress | 7.2 |
+| Joomla | 5.4.12 on Joomla 5, 6.2.2 on Joomla 6 |
 | PHP | 8.4 |
 
 Without YOOtheme Pro active, the plugin does nothing.
