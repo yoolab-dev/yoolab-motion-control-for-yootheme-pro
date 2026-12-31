@@ -3,6 +3,7 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 slug=yoolab-motion-control-for-yootheme-pro
+lab=motioncontrol-hardening-lab
 declare -A base=([wordpress]=http://localhost:8900 [joomla]=http://localhost:8901 [joomla54]=http://localhost:8902)
 declare -A database=([wordpress]=wordpress [joomla]=joomla6 [joomla54]=joomla54)
 declare -A folder=([wordpress]="wp-content/plugins/$slug" [joomla]=plugins/system/motioncontrol [joomla54]=plugins/system/motioncontrol)
@@ -10,7 +11,7 @@ failed=0
 passed=0
 
 compose() { "$here/lab/compose.sh" "$@"; }
-wp() { compose run --rm -T wp-cli wp "$@" 2>/dev/null; }
+wp() { docker exec -i "$lab-wp-cli-1" wp "$@" 2>/dev/null; } # stays on: a new container per command takes a second
 prefix() { if [[ "$1" == wordpress ]]; then echo wp_; else compose exec -T "$1" php -r 'include "configuration.php"; echo (new JConfig)->dbprefix;'; fi; }
 sql() { # <site> [statement]: the statement, or stdin; #__ is the site's prefix
     local statement="${2-}"
@@ -24,7 +25,7 @@ check() { # <name> <command...>: one line per check
 }
 has() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
-finish() { echo "checks: $passed passed, $([[ $failed == 0 ]] && echo "none failed" || echo "with failures")"; exit "$failed"; }
+finish() { echo "$1: $passed passed, $([[ $failed == 0 ]] && echo "none failed" || echo "with failures")"; exit "$failed"; }
 
 page_url() { [[ "$1" == wordpress ]] && echo "${base[$1]}/motion/" || echo "${base[$1]}/index.php?option=com_content&view=article&id=$(sql "$1" "SELECT id FROM #__content WHERE alias = 'motion'")"; }
 get() { curl -sL -g --max-time 60 -w '\nstatus=%{http_code}' "$@"; }
@@ -70,5 +71,53 @@ switch() { # <site> <on|off>; Joomla in the database, because 5.4 has no extensi
         sql "$1" "UPDATE #__extensions SET enabled = $([[ $2 == on ]] && echo 1 || echo 0) WHERE element = 'motioncontrol' AND folder = 'system'"
     fi
 }
-log_since() { compose logs --since "$2" "$1" 2>&1; } # <site> <time>: the web server's and PHP's log
-now() { date -u +%FT%TZ; }
+log_mark() { # <site>: writes a line of its own into the site's log, and prints it
+    local line="e2e-$EPOCHSECONDS-$RANDOM$RANDOM$RANDOM"
+    # shellcheck disable=SC2016 # sh expands it
+    docker exec "$lab-$1-1" sh -c 'echo "$1" >/proc/1/fd/2' sh "$line"
+    echo "$line"
+}
+log_since() { # <site> <that line>: what the web server and PHP logged after it. Docker collects the output with a delay: a second line, written now, shows that nothing is missing
+    local end from="${2#e2e-}" text
+    end="$(log_mark "$1")"
+    for _ in $(seq 200); do
+        if text="$(docker logs --since "${from%%-*}" "$lab-$1-1" 2>&1 | awk -v from="$2" -v to="$end" \
+            'index($0, to) { end = 1 } start && !end { print } index($0, from) { start = 1 } END { exit !(start && end) }')"; then
+            echo "$text"
+            return
+        fi
+        sleep 0.05
+    done
+    echo "FAIL $1: the log does not show the lines written into it" >&2
+    return 1
+}
+look_at_files() { # <site> <always|usual>: PHP looks at changed files every 2 s; a script that changes them all the time lets it look at every request.
+    # Everything else runs with that default, as real sites do: it counts in the load test and in an update.
+    # shellcheck disable=SC2016 # sh expands it
+    docker exec "$lab-$1-1" sh -c '
+        old="$(cat /proc/1/task/1/children)" ini=/usr/local/etc/php/conf.d/zz-e2e.ini
+        if [ "$1" = always ]; then echo opcache.revalidate_freq=0 >"$ini"; else rm -f "$ini"; fi
+        apache2ctl graceful 2>/dev/null
+        for process in $old; do # done when the last process with the old setting is gone
+            n=0
+            while [ -d "/proc/$process" ] && [ "$n" -lt 200 ]; do n=$((n + 1)); sleep 0.05; done
+        done' sh "$2"
+}
+side_by_side() { # <script> <sites...>: one job per site, each with its own container, database and browser; the output comes site by site
+    local script="$1" out site status=0
+    local -A jobs=()
+    shift
+    out="$(mktemp -d)"
+    # Cut off: stops every process of each job, then waits until the site is cleaned up.
+    trap 'kill -- "${jobs[@]/#/-}" 2>/dev/null; while kill -0 -- "${jobs[@]/#/-}" 2>/dev/null; do sleep 0.2; done; exit 1' INT TERM
+    for site in "$@"; do
+        setsid "$script" "$site" </dev/null >"$out/$site" 2>&1 &
+        jobs[$site]=$!
+    done
+    for site in "$@"; do
+        wait "${jobs[$site]}" || status=1
+        cat "$out/$site"
+    done
+    rm -rf "${out:?}"
+    return "$status"
+}

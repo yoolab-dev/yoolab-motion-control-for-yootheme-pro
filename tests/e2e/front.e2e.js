@@ -1,5 +1,5 @@
 // The page in a browser, for one site and one settings mode. run.sh fills SITE, BASE_URL, PAGE and MODE.
-// Every scenario has its own context (own storage). Baseline scenarios prove that the checks can fail.
+// Every scenario has its own context (own storage), so several run at the same time. Baseline scenarios prove that the checks can fail.
 async main => {
   const site = 'SITE', url = 'BASE_URL' + 'PAGE', mode = 'MODE';
   const results = [], errors = [];
@@ -13,12 +13,16 @@ async main => {
     if (scripts) await page.waitForFunction(() => window.UIkit && window.UIkit._initialized, null, { timeout: 8000 });
     await page.waitForTimeout(700);
   }
+  // Runs the scenarios, at most five at a time: with more, a slow moment of the machine reaches the checks that measure motion.
+  const waiting = [];
+  const scenario = (...args) => { waiting.push(args); };
+  const runAll = () => Promise.all(Array.from({ length: 5 }, async () => { while (waiting.length) await run(...waiting.shift()); }));
   // rewrite: changes the HTML the way another tool would.
-  async function scenario(name, { reduce = false, rewrite = null, ...options }, fn) {
+  async function run(name, { reduce = false, rewrite = null, ...options }, fn) {
     const ctx = await browser.newContext({ reducedMotion: reduce ? 'reduce' : 'no-preference', viewport: { width: 1280, height: 800 }, ...options });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
-    if (rewrite) await page.route(u => u.href === url, async route => { const r = await route.fetch(); const html = await r.text(); const next = rewrite(html); if (next === html) errors.push(`${name}: nothing rewritten`); await route.fulfill({ response: r, body: next }); });
+    if (rewrite) await page.route(u => u.href === url, async route => { const r = await route.fetch(); const html = await r.text(); const next = rewrite(html); if (next === html) errors.push(`${name}: nothing rewritten, HTTP ${r.status()}`); await route.fulfill({ response: r, body: next }); });
     try { await open(page, options.javaScriptEnabled !== false); await fn(page, name); } catch (e) { check(`${name}: ran`, false, e.message.slice(0, 200)); } finally { await ctx.close(); }
   }
 
@@ -34,8 +38,10 @@ async main => {
     };
   });
   const at = (page, id) => page.evaluate(id => document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }), id);
+  const plays = page => page.waitForFunction(() => !document.querySelector('#t-video video').paused, null, { timeout: 5000 }).catch(() => {});
   const top = page => page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  async function changes(page, id) { await at(page, id); let n = 0, last = (await state(page))[id]; for (let i = 0; i < 17; i++) { await page.waitForTimeout(200); const now = (await state(page))[id]; if (now !== last) n++; last = now; } return n; }
+  // Two changes show that it moves; only standing still needs the whole window.
+  async function changes(page, id) { await at(page, id); let n = 0, last = (await state(page))[id]; for (let i = 0; i < 17 && n < 2; i++) { await page.waitForTimeout(200); const now = (await state(page))[id]; if (now !== last) n++; last = now; } return n; }
   async function follows(page, id, selector) { const read = () => page.evaluate(s => getComputedStyle(document.querySelector(s)).transform, selector); await at(page, id); await page.waitForTimeout(250); const a = await read(); await page.evaluate(() => scrollBy({ top: 150, behavior: 'instant' })); await page.waitForTimeout(250); return a !== await read(); }
   async function scrollShow(page) {
     const [from, to] = await page.evaluate(() => { const r = document.getElementById('t-scrollshow').getBoundingClientRect(); return [r.top + scrollY - innerHeight, r.bottom + scrollY]; });
@@ -50,7 +56,7 @@ async main => {
   async function toTop(page) {
     await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); await page.waitForTimeout(200);
     await page.evaluate(() => document.querySelector('#totop [uk-totop], [uk-totop]').click()); await page.waitForTimeout(60);
-    const early = await page.evaluate(() => scrollY); await page.waitForTimeout(1600);
+    const early = await page.evaluate(() => scrollY); await page.waitForFunction(() => scrollY === 0 && document.activeElement.tagName === 'HTML', null, { timeout: 5000 }).catch(() => {});
     return { early, ...await page.evaluate(() => ({ end: scrollY, focus: document.activeElement.tagName })) };
   }
 
@@ -60,7 +66,7 @@ async main => {
     const show = await changes(page, 'show'), zoom = (await state(page)).zoom, slider = await changes(page, 'slider'), keep = await changes(page, 'keep');
     check(`${name}: slideshow, slider, slow zoom`, still('slides') ? !show && !slider && !zoom : show >= 2 && slider >= 2 && zoom, { show, slider, zoom });
     check(`${name}: excepted slideshow moves`, keep >= 2, keep);
-    await at(page, 't-video'); await page.waitForTimeout(700); const v = await state(page);
+    await at(page, 't-video'); await (still('videos') ? page.waitForTimeout(700) : plays(page)); const v = await state(page);
     check(`${name}: background video`, still('videos') ? !v.playing && v.frame : v.playing, v);
     // Before the grid check: scrolling past the headings would reveal them.
     await at(page, 'spy2'); await page.waitForTimeout(120); const { hidden } = await state(page);
@@ -80,19 +86,19 @@ async main => {
   const deferred = html => html.replace(/<script (?=[^>]*src="[^"]*\/(?:uikit[^"/]*|theme)\.js)/g, '<script defer ');
 
   if (mode === 'default') {
-    await scenario('baseline without the plugin', { reduce: true, rewrite: html => html.replace(SCRIPT, '') }, (page, name) => audit(page, name, []));
-    await scenario('motion allowed', {}, (page, name) => audit(page, name, []));
-    await scenario('motion reduced', { reduce: true }, (page, name) => audit(page, name, ALL));
-    await scenario('UIkit deferred', { reduce: true, rewrite: deferred }, (page, name) => audit(page, name, ALL));
-    await scenario('script held back', { reduce: true, rewrite: late }, async (page, name) => {
-      await page.waitForTimeout(1500);
+    scenario('baseline without the plugin', { reduce: true, rewrite: html => html.replace(SCRIPT, '') }, (page, name) => audit(page, name, []));
+    scenario('motion allowed', {}, (page, name) => audit(page, name, []));
+    scenario('motion reduced', { reduce: true }, (page, name) => audit(page, name, ALL));
+    scenario('UIkit deferred', { reduce: true, rewrite: deferred }, (page, name) => audit(page, name, ALL));
+    scenario('script held back', { reduce: true, rewrite: late }, async (page, name) => {
+      await page.waitForFunction(() => window.__late !== undefined, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
       check(`${name}: UIkit was already running`, await page.evaluate(() => window.__late === true));
       await audit(page, name, ALL);
       await top(page); await press(page); await page.waitForTimeout(300);
       check(`${name}: button gives motion back`, await changes(page, 'show') >= 2 && await follows(page, 'parallax', '#parallax') && await follows(page, 'grid', '#grid [uk-grid] > :nth-child(2)'));
     });
 
-    await scenario('button', {}, async (page, name) => {
+    scenario('button', {}, async (page, name) => {
       const label = () => page.textContent('#t-toggle [data-motion-label]');
       check(`${name}: says pause, both styles named`, await label() === 'Pause animations' && await page.getAttribute('#t-toggle button >> nth=1', 'aria-label') === 'Pause animations');
       const size = await page.evaluate(() => [...document.querySelectorAll('#t-toggle button')].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
@@ -110,22 +116,22 @@ async main => {
       await open(page);
       check(`${name}: choice survives a new page`, await changes(page, 'show') === 0 && await label() === 'Play animations');
       await top(page); await page.focus('#t-toggle button >> nth=1'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-      await at(page, 't-video'); await page.waitForTimeout(700); const v = await state(page);
+      await at(page, 't-video'); await plays(page); const v = await state(page);
       check(`${name}: keyboard gives motion back`, v.playing && v.live === 'off' && await changes(page, 'show') >= 2 && await follows(page, 'parallax', '#parallax'), v);
     });
-    await scenario('touch', { hasTouch: true, viewport: { width: 390, height: 800 } }, async (page, name) => { await page.tap('#t-toggle button >> nth=0'); await page.waitForTimeout(700); check(`${name}: a tap pauses`, await changes(page, 'show') === 0); });
-    await scenario('against the system', { reduce: true }, async (page, name) => { await press(page, 1); check(`${name}: visitor can choose motion`, await changes(page, 'show') >= 2); });
-    await scenario('no JavaScript', { javaScriptEnabled: false }, async (page, name) => { check(`${name}: button stays hidden`, await page.locator('#t-toggle button').first().isHidden()); });
-    await scenario('head', {}, async (page, name) => {
+    scenario('touch', { hasTouch: true, viewport: { width: 390, height: 800 } }, async (page, name) => { await page.tap('#t-toggle button >> nth=0'); await page.waitForTimeout(700); check(`${name}: a tap pauses`, await changes(page, 'show') === 0); });
+    scenario('against the system', { reduce: true }, async (page, name) => { await press(page, 1); check(`${name}: visitor can choose motion`, await changes(page, 'show') >= 2); });
+    scenario('no JavaScript', { javaScriptEnabled: false }, async (page, name) => { check(`${name}: button stays hidden`, await page.locator('#t-toggle button').first().isHidden()); });
+    scenario('head', {}, async (page, name) => {
       const html = await (await page.request.get(url)).text(); const tag = (html.match(SCRIPT) || [''])[0];
       check(`${name}: script marked for optimisers, printed once, no comments`, /data-no-defer="1"/.test(tag) && /data-no-optimize="1"/.test(tag) && /data-cfasync="false"/.test(tag) && !tag.includes('/*') && html.split('id="yoolab-motion"').length === 2, tag.slice(0, 200));
     });
   }
 
-  if (mode === 'limited') await scenario('videos and parallax not managed', { reduce: true }, (page, name) => audit(page, name, ['slides', 'entrance', 'scroll']));
+  if (mode === 'limited') scenario('videos and parallax not managed', { reduce: true }, (page, name) => audit(page, name, ['slides', 'entrance', 'scroll']));
 
   if (mode === 'header') {
-    for (const [device, width, root] of [['desktop', 1280, '.tm-header'], ['mobile', 390, '.tm-header-mobile']]) await scenario(`${device} header`, { viewport: { width, height: 800 } }, async (page, name) => {
+    for (const [device, width, root] of [['desktop', 1280, '.tm-header'], ['mobile', 390, '.tm-header-mobile']]) scenario(`${device} header`, { viewport: { width, height: 800 } }, async (page, name) => {
       const button = page.locator(`${root} [data-motion-toggle] button`);
       check(`${name}: one visible button inside YOOtheme's own item`, await button.count() === 1 && await button.isVisible() && await button.evaluate(b => !!b.closest('.uk-navbar-item')), await page.evaluate(r => document.querySelector(r)?.innerHTML.slice(0, 300), root));
       check(`${name}: own label, shown as text`, await button.getAttribute('aria-label') === 'Pausar <b>animações</b>', await button.getAttribute('aria-label'));
@@ -134,6 +140,7 @@ async main => {
     });
   }
 
+  await runAll();
   check('no script errors', errors.length === 0, [...new Set(errors)]);
   return JSON.stringify(results);
 }

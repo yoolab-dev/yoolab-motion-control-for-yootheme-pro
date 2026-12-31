@@ -5,7 +5,7 @@ commercial and never enters this repository or CI).
 
 ```bash
 tests/e2e/lab/setup.sh                # WordPress :8900, Joomla 6 :8901, Joomla 5.4 :8902
-tests/e2e/run.sh                      # builds the zips, installs them, every mode on every site
+tests/e2e/run.sh                      # builds the zips, installs them, every mode; the three sites at the same time
 tests/e2e/run.sh wordpress limited    # one site, one mode
 tests/e2e/run.sh all embeds           # YouTube and Vimeo; needs the internet
 VERSION=0.1.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
@@ -16,6 +16,9 @@ tests/e2e/lab/compose.sh down -v   # remove the lab
 
 `setup.sh` needs `yootheme/yootheme_{wp,j}_<version>.zip` in a folder above the repository (default 5.0.60), and
 `run.sh` needs `playwright-cli` with Chrome. One run at a time: the modes change the sites' settings.
+
+A mode in which Chrome lost a file of the lab to a change in this machine's network (`net::ERR_NETWORK_CHANGED`: a Docker
+container started or stopped) is void: `run.sh` says so and runs it again. No other failure is repeated.
 
 | Mode | What it proves |
 |---|---|

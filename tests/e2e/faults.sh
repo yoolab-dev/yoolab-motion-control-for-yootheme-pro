@@ -17,7 +17,7 @@ url="$(page_url "$site")"
 repair() { # puts every changed or hidden file back
     compose exec -T "$site" sh -c "find $plugin -depth -name '*.fault' | while read -r f; do rm -rf \"\${f%.fault}\"; mv \"\$f\" \"\${f%.fault}\"; done"
 }
-trap repair EXIT
+trap 'repair || true; look_at_files "$site" usual' EXIT
 inject() { # <file> <function>
     # shellcheck disable=SC2016 # PHP code
     compose exec -T "$site" php -r '
@@ -30,11 +30,9 @@ hide() { compose exec -T "$site" mv "$plugin/$1" "$plugin/$1.fault"; }
 cut_short() { compose exec -T "$site" sh -c "mv '$plugin/$1' '$plugin/$1.fault' && head -c \$((\$(wc -c <'$plugin/$1.fault') / 2)) '$plugin/$1.fault' >'$plugin/$1'"; }
 expect() { # <name> <parts> [text in the log]: one page view, what of ours it has, and the log
     local out log since
-    sleep 3 # OPcache looks at files again every 2 s
-    since="$(now)"
+    since="$(log_mark "$site")"
     out="$(get "$url")"
     check "$site $1: $(parts "$out"), ${out##*status=}" shows "$out" "$2"
-    sleep 1
     log="$(log_since "$site" "$since")"
     check "$site $1: no fatal error" lacks "$log" 'PHP Fatal'
     if [[ -n "${3:-}" ]]; then check "$site $1: the log names it" has "$log" "$3"; else check "$site $1: nothing logged" lacks "$log" '"event":"failed"'; fi
@@ -44,6 +42,7 @@ customizer() { # the panel, as the administrator gets it (WordPress only)
     wp eval 'YOOtheme\Event::emit("customizer.init"); $c = YOOtheme\app(YOOtheme\Config::class); echo implode(",", array_keys($c->get("customizer.sections.settings.fields.settings.items") ?: []));'
 }
 
+look_at_files "$site" always
 expect healthy "$healthy"
 while read -r file function script style element header; do
     [[ "$file" != adapter/* ]] || file="$adapter/src/${file#adapter/}"
@@ -90,4 +89,4 @@ for file in "${files[@]}"; do
     repair
 done
 expect repaired "$healthy"
-finish
+finish "$site faults"
