@@ -12,6 +12,7 @@ tests/e2e/run.sh all embeds           # YouTube and Vimeo; needs the internet
 VERSION=0.2.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
 VERSION=0.2.1 tests/e2e/upgrade.sh    # refused below the minimum, over the last release, then an update by the CMS
 BROWSER=webkit tests/e2e/run.sh       # Safari's engine (or firefox), in Playwright's container image
+python3 tests/e2e/works.py wordpress prepare     # the pages for a load test; "address" prints them
 LANE=2 BUILT=1 BROWSER=webkit tests/e2e/run.sh   # on copy 2 of the lab, with the build already in dist/
 tests/e2e/lab/compose.sh down -v      # remove the lab
 ```
