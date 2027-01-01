@@ -83,13 +83,15 @@ async main => {
   // Before it, the whole page was on the screen once: content that waits to come in is hidden from axe, and with the plugin
   // off it would wait for ever.
   const audit = page => page.evaluate(async ([ours, known]) => {
+    const hidden = () => [...document.querySelectorAll('#spy1, #spy2, #spy3')].filter(el => getComputedStyle(el).opacity !== '1');
+    const waits = () => hidden().some(el => { const box = el.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(done => setTimeout(done, 100));
+      for (let n = 0; n < 60 && waits(); n++) await new Promise(done => setTimeout(done, 50)); // a busy machine shows it later
     }
     scrollTo({ top: 0, behavior: 'instant' });
-    const hidden = () => [...document.querySelectorAll('#spy1, #spy2, #spy3')].filter(el => getComputedStyle(el).opacity !== '1').length;
-    for (let n = 0; n < 100 && hidden(); n++) await new Promise(done => setTimeout(done, 50));
+    for (let n = 0; n < 100 && hidden().length; n++) await new Promise(done => setTimeout(done, 50));
     const added = el => el.matches(ours) || (!!el.querySelector(ours) && !el.querySelector(`a, img, h1, h2, h3, video, button:not(${ours} *)`));
     const place = el => {
       const steps = [];
@@ -100,7 +102,7 @@ async main => {
     };
     const found = await window.axe.run(document, { resultTypes: ['violations'], elementRef: true, rules: { 'target-size': { enabled: true } } });
     return {
-      hidden: hidden(), rules: found.passes.length + found.violations.length,
+      hidden: hidden().length, rules: found.passes.length + found.violations.length,
       violations: found.violations.flatMap(v => v.nodes.map(node => ({
         rule: v.id, impact: v.impact, help: v.help, at: node.element ? place(node.element) : node.target.join(' '), html: node.html.replace(/\s+/g, ' ').slice(0, 160),
         known: known.find(([rule, selector]) => rule === v.id && node.element?.matches(selector))?.[2] ?? '',
