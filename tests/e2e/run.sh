@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Browser suite on the lab's five sites, from the built zips. Start the lab first: tests/e2e/lab/setup.sh; axe-core comes
-# with `npm ci`. One run at a time: the modes change the sites' settings. "all" tests the five sites at the same time.
+# with `npm ci`. "all" tests the five sites at the same time. One run at a time on each copy of the lab: the modes change the
+# sites' settings.
 # PHP must report nothing about the plugin meanwhile; on the two sites with the newest PHP that includes deprecations and notices.
 #
 # Usage: tests/e2e/run.sh [wordpress|joomla|joomla54|wordpress-php86|joomla-php85|all] [default|header|limited|a11y|builder|all|embeds]
@@ -10,6 +11,8 @@
 #   in Chrome also the plugin's own faults, unless one mode without "header" is asked for (faults.sh)
 #   embeds: real YouTube and Vimeo background players; needs the internet, so not part of "all" (embeds.e2e.js)
 #
+# LANE=<n>: on a copy of the lab (lab/compose.sh), so that several browsers can run at the same time.
+# BUILT=1: dist/ holds the build (0.0.0-dev) already; needed then, because they share it.
 # VERSION=0.2.0 tests the zips of that version already in dist/ instead of building 0.0.0-dev.
 # BROWSER=firefox or webkit (Safari's engine) runs Playwright's container image instead of Chrome.
 set -euo pipefail
@@ -20,7 +23,7 @@ sites="${1:-all}"
 modes="${2:-${MODES:-all}}" # MODES: from the call for several sites below
 [[ "$sites" != all ]] || sites="$all_sites"
 [[ -f "$axe" ]] || { echo "run: $axe is missing, run: npm ci" >&2; exit 2; }
-[[ -n "${VERSION:-}" ]] || "$root/bin/build.sh" all 0.0.0-dev >/dev/null
+[[ -n "${VERSION:-}${BUILT:-}" ]] || "$root/bin/build.sh" all 0.0.0-dev >/dev/null
 export VERSION="${VERSION:-0.0.0-dev}"
 if [[ "$sites" == *" "* ]]; then
     # shellcheck disable=SC2086 # one word per site
@@ -35,7 +38,7 @@ browser="${BROWSER:-chrome}"
 playwright_image="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199}"
 playwright_core="${PLAYWRIGHT_CORE:-/usr/lib/node_modules/playwright-core}"
 cli="${PLAYWRIGHT_CLI:-playwright-cli}"
-session="motioncontrol-$$"
+session="motioncontrol${LANE:+-$LANE}-$$"
 
 work="$(mktemp -d)"
 mkdir "$work/.playwright" # own playwright-cli workspace: other projects' browsers are not touched
@@ -56,7 +59,7 @@ async page => {
   const dropped = [], browser = page.context().browser();
   const watch = context => {
     context.on('requestfailed', request => {
-      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && request.url().startsWith('http://localhost:')) dropped.push(request.url());
+      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && /^http:\/\/(localhost|127\.0\.0\.\d+):/.test(request.url())) dropped.push(request.url());
     });
     return context;
   };
@@ -80,7 +83,8 @@ run_code() { # <code>: prints the browser's answer
         (cd "$work" && "$cli" -s="$session" run-code "$1")
     else
         printf '%s' "$1" >"$work/code.js"
-        docker run --rm --network host --cap-drop ALL --security-opt no-new-privileges --shm-size 1g \
+        # A container does not inherit the caller's `taskset`: it gets the same processors.
+        docker run --rm --network host --cpuset-cpus "$(taskset -cp $$ | sed 's/.*: *//')" --cap-drop ALL --security-opt no-new-privileges --shm-size 1g \
             --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$playwright_core:/pw:ro" -v "$here/browser.cjs:/browser.cjs:ro" \
             -v "$work/code.js:/code.js:ro" -v "$axe:/axe.min.js:ro" --workdir / "$playwright_image" node /browser.cjs "$browser" /code.js
     fi

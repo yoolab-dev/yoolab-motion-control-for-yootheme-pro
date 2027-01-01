@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.2.1] - 2026-12-31
+## [0.2.1] - 2027-01-01
 
 ### Changed
 
@@ -23,6 +23,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 - Development: the upgrade test proves the refusal of each CMS one patch below its minimum (WordPress 7.1.9, Joomla 5.4.11 and
   6.2.1). A browser run in which Chrome dropped a request, because a Docker network came or went on the machine, counts as
   void and is repeated, three times at most.
+- Development: the browsers and the upgrade test can run at the same time, each on its own copy of the lab (`LANE=<n>`).
 
 ### Fixed
 

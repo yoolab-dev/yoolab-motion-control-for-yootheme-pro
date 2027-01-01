@@ -12,11 +12,16 @@ tests/e2e/run.sh all embeds           # YouTube and Vimeo; needs the internet
 VERSION=0.2.0 tests/e2e/run.sh        # the zips already in dist/, instead of a development build
 VERSION=0.2.1 tests/e2e/upgrade.sh    # refused below the minimum, over the last release, then an update by the CMS
 BROWSER=webkit tests/e2e/run.sh       # Safari's engine (or firefox), in Playwright's container image
-tests/e2e/lab/compose.sh down -v   # remove the lab
+LANE=2 BUILT=1 BROWSER=webkit tests/e2e/run.sh   # on copy 2 of the lab, with the build already in dist/
+tests/e2e/lab/compose.sh down -v      # remove the lab
 ```
 
 `setup.sh` needs `yootheme/yootheme_{wp,j}_<version>.zip` in a folder above the repository (default 5.0.60), and
-`run.sh` needs `playwright-cli` with Chrome. One run at a time: the modes change the sites' settings.
+`run.sh` needs `playwright-cli` with Chrome. One run at a time on each lab: the modes change the sites' settings.
+
+To run several at the same time, give each its own copy of the lab: `LANE=1` to `LANE=9` before `lab/setup.sh`, `run.sh` and
+`upgrade.sh`. A copy has its own containers, databases and address (127.0.0.2 for `LANE=1`, and so on, with the same ports), and takes
+about 3 GB of memory. They share `dist/`: build once, then `BUILT=1`. `LANE=<n> tests/e2e/lab/compose.sh stop` (or `down -v`) ends it.
 
 A mode in which Chrome lost a file of the lab to a change in this machine's network (`net::ERR_NETWORK_CHANGED`: a Docker
 container started or stopped) is void: `run.sh` says so and runs it again, three times at most. No other failure is repeated.

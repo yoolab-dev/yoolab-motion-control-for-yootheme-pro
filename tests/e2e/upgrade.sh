@@ -10,7 +10,7 @@
 # github.com, Joomla through the update address in its database. Not covered: GitHub's own redirects.
 #
 # Usage: bin/build.sh all <version> && VERSION=<version> tests/e2e/upgrade.sh [wordpress|joomla|joomla54|all]
-#   FROM=0.2.0 (default) · needs gh to download that release
+#   FROM=0.2.0 (default) · needs gh to download that release · LANE, BUILT: see run.sh
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -37,7 +37,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-[[ -n "${VERSION:-}" ]] || "$root/bin/build.sh" all "$version" >/dev/null
+[[ -n "${VERSION:-}${BUILT:-}" ]] || "$root/bin/build.sh" all "$version" >/dev/null
 gh release download "v$from" --repo "$repo" --dir "$work/from" >/dev/null
 (cd "$work/from" && sha256sum --quiet -c SHA256SUMS)
 DIST="$work/later" "$root/bin/build.sh" all "$later" >/dev/null
