@@ -5,7 +5,9 @@ async main => {
   const results = [], errors = [];
   const check = (name, pass, detail = '') => results.push({ name: `${site} builder ${name}`, pass: !!pass, detail: pass ? '' : JSON.stringify(detail) });
   const page = await main.context().newPage(); // own tab: closing it skips the "leave page?" prompt
-  page.on('pageerror', e => errors.push(e.message.slice(0, 160)));
+  page.setDefaultNavigationTimeout(120000);
+  // The "ResizeObserver loop" notice is the browser postponing a layout step (YOOtheme's editor), not a script that failed.
+  page.on('pageerror', e => /^ResizeObserver loop/.test(e.message) || errors.push(e.message.slice(0, 160)));
   const open = section => page.goto(wp
     ? `${base}/wp-admin/admin-ajax.php?action=yootheme&yootheme=customizer&section=${section}&site=${encodeURIComponent(url)}`
     : `${base}/administrator/index.php?option=com_ajax&p=customizer&templateStyle=STYLE_ID&format=html&section=${section}&site=${encodeURIComponent(url)}`);

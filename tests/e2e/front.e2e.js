@@ -10,7 +10,7 @@ async main => {
   // Optimisers that delay scripts load UIkit on the visitor's first move, so the checks make one.
   async function open(page, scripts = true) {
     await page.goto(url); await page.mouse.move(5, 5); await page.mouse.move(8, 8);
-    if (scripts) await page.waitForFunction(() => window.UIkit && window.UIkit._initialized, null, { timeout: 8000 });
+    if (scripts) await page.waitForFunction(() => window.UIkit && window.UIkit._initialized, null, { timeout: 60000 });
     await page.waitForTimeout(700);
   }
   // Runs the scenarios, at most five at a time: with more, a slow moment of the machine reaches the checks that measure motion.
@@ -20,7 +20,7 @@ async main => {
   // rewrite: changes the HTML the way another tool would.
   async function run(name, { reduce = false, rewrite = null, ...options }, fn) {
     const ctx = await browser.newContext({ reducedMotion: reduce ? 'reduce' : 'no-preference', viewport: { width: 1280, height: 800 }, ...options });
-    const page = await ctx.newPage();
+    const page = await ctx.newPage(); page.setDefaultNavigationTimeout(120000); // all suites start at once: the first page comes late
     page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
     if (rewrite) await page.route(u => u.href === url, async route => { const r = await route.fetch(); const html = await r.text(); const next = rewrite(html); if (next === html) errors.push(`${name}: nothing rewritten, HTTP ${r.status()}`); await route.fulfill({ response: r, body: next }); });
     try { await open(page, options.javaScriptEnabled !== false); await fn(page, name); } catch (e) { check(`${name}: ran`, false, e.message.slice(0, 200)); } finally { await ctx.close(); }

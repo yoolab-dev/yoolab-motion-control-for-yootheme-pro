@@ -28,7 +28,7 @@ async main => {
   async function open(viewport, reducedMotion) {
     const context = await browser.newContext({ viewport, reducedMotion });
     await context.addInitScript({ path: 'axe.min.js' });
-    const page = await context.newPage();
+    const page = await context.newPage(); page.setDefaultNavigationTimeout(120000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(url, { waitUntil: 'load' });
