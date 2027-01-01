@@ -101,8 +101,12 @@ async main => {
     check('preview: button in the header', await preview.locator('header [data-motion-toggle], .tm-header [data-motion-toggle]').first().waitFor({ state: 'attached', timeout: 20000 }).then(() => true, () => false));
 
     const save = page.getByRole('button', { name: 'Save', exact: true }).first();
+    // YOOtheme takes the button away first and sends the settings after that. Only the answer says that they are stored: on a busy
+    // machine the public page was read before, and still had the old ones.
+    const answer = page.waitForResponse(r => r.request().method() === 'POST' && /[?&](yootheme|p)=customizer\b/.test(r.url()), { timeout: 30000 }).then(r => r.status(), () => 'no answer');
     await save.click();
-    check('saved', await save.waitFor({ state: 'hidden', timeout: 20000 }).then(() => true, () => false));
+    const status = await answer, gone = await save.waitFor({ state: 'hidden', timeout: 20000 }).then(() => true, () => false);
+    check('saved', status === 200 && gone, { status, gone });
     const html = await (await page.request.get(url)).text();
     const head = (html.match(/<script[^>]*id="yoolab-motion"[^>]*>[\s\S]*?<\/script>/) || [''])[0];
     check('public page: videos may move, the rest stops', head.includes('slides parallax entrance scroll') && !head.includes('videos parallax'), head.slice(0, 200));
