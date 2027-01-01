@@ -1,0 +1,22 @@
+# Yoolab Motion Control for YOOtheme Pro: texts of the WordPress administration.
+msgid ""
+msgstr ""
+"Project-Id-Version: Yoolab Motion Control for YOOtheme Pro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: yoolab-motion-control-for-yootheme-pro\n"
+
+#: yoolab-motion-control-for-yootheme-pro.php
+msgid "Pauses autoplay, parallax, background videos and entrance animations for visitors who ask for less motion, and gives everyone a pause button. Not affiliated with YOOtheme GmbH."
+msgstr "Pausa la reproducción automática, el parallax, los vídeos de fondo y las animaciones de entrada para los visitantes que piden menos movimiento, y ofrece a todos un botón de pausa. Sin relación con YOOtheme GmbH."
+
+#: yoolab-motion-control-for-yootheme-pro.php
+msgid "Yoolab Motion Control for YOOtheme Pro does nothing: YOOtheme Pro is not the active theme."
+msgstr "Yoolab Motion Control for YOOtheme Pro no tiene efecto: YOOtheme Pro no es el tema activo."
+
+#: yoolab-motion-control-for-yootheme-pro.php
+msgid "Yoolab Motion Control for YOOtheme Pro could not start: pages move as they do without it, and the pause button is missing. The PHP error log has the reason; installing the plugin again usually repairs it."
+msgstr "Yoolab Motion Control for YOOtheme Pro no se ha podido iniciar: las páginas se mueven como sin el plugin y falta el botón de pausa. El motivo está en el registro de errores de PHP; volver a instalar el plugin suele solucionarlo."

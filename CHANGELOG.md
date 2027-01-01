@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Brazilian Portuguese, Spanish and German.** On a site whose administrator uses one of them, *Settings → Motion
+  Control*, the header fields and the element's settings in the customizer, the plugin's notices (WordPress) and the
+  installer's messages (Joomla) are now in that language. Other regions, such as European Portuguese, Mexican Spanish,
+  Austrian or formal German, get the same texts; only Joomla's own list of plugins and its installer need the exact
+  language. Other languages stay in English, and so does the log. The element keeps its name, *Motion Toggle*, in the
+  library.
+
+### Changed
+
+- **The pause button speaks the language of the page.** Its default labels, *Pause animations* and *Play animations*, appear
+  in Brazilian Portuguese, Spanish or German on a page in that language, also in the header and also when the default was
+  saved. A label of your own stays as you wrote it, on every page.
+- **Customizer:** the group *Toggle* in the element's settings is now called *Button*, a word YOOtheme Pro translates itself.
+
 ## [0.2.1] - 2027-01-01
 
 ### Changed

@@ -7,7 +7,9 @@
  */
 
 use MotionControl\Guard;
+use MotionControl\Locale;
 use MotionControl\Settings;
+use MotionControl\Texts;
 use MotionControl\Toggle;
 
 use function YOOtheme\app;
@@ -26,9 +28,11 @@ echo Guard::run('toggle', function () use ($props, $attrs): string {
         'hidden' => !app(YOOtheme\Config::class)->get('app.isCustomizer'),
     ]);
 
+    $texts = new Texts(app(Locale::class)->code());
+
     return (string) $el($props, $attrs, Toggle::button(
-        Toggle::text($props['label_pause'] ?? null, Settings::LABEL_PAUSE),
-        Toggle::text($props['label_play'] ?? null, Settings::LABEL_PLAY),
+        $texts->label($props['label_pause'] ?? null, Settings::LABEL_PAUSE),
+        $texts->label($props['label_play'] ?? null, Settings::LABEL_PLAY),
         ($props['variant'] ?? 'button') !== 'icon',
     ));
 }, '');

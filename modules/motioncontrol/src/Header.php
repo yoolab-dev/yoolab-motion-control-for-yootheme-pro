@@ -45,9 +45,10 @@ final class Header
      * Inserts the field into a panel's field map, after YOOtheme's social-icon fields (or at the end).
      *
      * @param array<array-key, mixed> $fields
+     * @param string $name of the list for screen readers, in the administrator's language: YOOtheme translates the rest itself
      * @return array<array-key, mixed>
      */
-    public static function addFields(array $fields, bool $mobile): array
+    public static function addFields(array $fields, bool $mobile, string $name = 'Motion Toggle'): array
     {
         $key = $mobile ? self::MOBILE : self::DESKTOP;
         if (isset($fields[$key])) {
@@ -61,13 +62,13 @@ final class Header
                 : 'Select where the header shows the button that pauses animations. Its labels are in Settings → Motion Control.',
             'type' => 'select',
             'options' => $mobile ? self::MOBILE_POSITIONS : self::DESKTOP_POSITIONS,
-            'attrs' => ['aria-label' => 'Motion Toggle'], // YOOtheme gives a select no name for screen readers
+            'attrs' => ['aria-label' => $name], // YOOtheme gives a select no name for screen readers
         ] + ($mobile ? ['show' => 'mobile.breakpoint'] : [])];
 
         $prefix = $mobile ? 'mobile.header.social' : 'header.social';
         $after = null;
-        foreach (array_keys($fields) as $i => $name) {
-            if (str_starts_with((string) $name, $prefix)) {
+        foreach (array_keys($fields) as $i => $field) {
+            if (str_starts_with((string) $field, $prefix)) {
                 $after = $i;
             }
         }

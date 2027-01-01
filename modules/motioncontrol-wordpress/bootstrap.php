@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace MotionControl\Wordpress;
 
+use MotionControl\Locale;
+
 // Loaded by YOOtheme inside WordPress or Joomla only.
 if (!defined('ABSPATH')) {
     defined('_JEXEC') || exit;
 }
 
 return [
+    'services' => [
+        Locale::class => PageLocale::class,
+    ],
+
     'actions' => [
         // Inline script with WordPress's CSP nonce hooks (see HeadScript).
         'wp_head' => [HeadScript::class => ['@print', 9]],

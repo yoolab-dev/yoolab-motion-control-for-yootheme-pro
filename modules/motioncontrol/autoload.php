@@ -18,8 +18,9 @@ spl_autoload_register(static function (string $class): void {
 
 // All of it or nothing: an update that stopped halfway leaves files out or cuts them short. The entry files catch this
 // and the page goes on without the plugin.
-foreach (['Guard', 'Header', 'Runtime', 'Settings', 'Toggle', 'Listener\\CustomizerPanel', 'Listener\\LoadHead', ...(defined('ABSPATH') ? ['Wordpress\\HeadScript', 'Wordpress\\HeaderItem'] : ['Joomla\\HeaderModules'])] as $name) {
-    class_exists('MotionControl\\' . $name) || throw new RuntimeException("Missing file: {$name}.php");
+foreach (['Guard', 'Header', 'Locale', 'Runtime', 'Settings', 'Texts', 'Toggle', 'Listener\\CustomizerPanel', 'Listener\\LoadHead', 'Listener\\Translations',
+    ...(defined('ABSPATH') ? ['Wordpress\\HeadScript', 'Wordpress\\HeaderItem', 'Wordpress\\PageLocale'] : ['Joomla\\HeaderModules', 'Joomla\\PageLocale'])] as $name) {
+    class_exists('MotionControl\\' . $name) || interface_exists('MotionControl\\' . $name) || throw new RuntimeException("Missing file: {$name}.php");
 }
 foreach (['assets/motion.css', 'assets/motion.js', 'elements/motioncontrol_toggle/element.php'] as $file) {
     is_file(__DIR__ . '/' . $file) || throw new RuntimeException("Missing file: {$file}");

@@ -8,7 +8,9 @@ use Joomla\CMS\Document\Document;
 use Joomla\CMS\Document\HtmlDocument;
 use MotionControl\Guard;
 use MotionControl\Header;
+use MotionControl\Locale;
 use MotionControl\Settings;
+use MotionControl\Texts;
 use YOOtheme\Config;
 
 /**
@@ -21,6 +23,7 @@ final class HeaderModules
 {
     public function __construct(
         private readonly Config $config,
+        private readonly Locale $locale,
         private readonly ?Document $document = null,
     ) {}
 
@@ -48,7 +51,7 @@ final class HeaderModules
             return;
         }
         $modules = array_values(array_filter($modules, is_object(...)));
-        $content = Header::markup(Settings::fromArray($this->config->get('~theme.' . Settings::KEY)), (bool) $this->config->get('app.isCustomizer'));
+        $content = Header::markup(Settings::fromArray($this->config->get('~theme.' . Settings::KEY), new Texts($this->locale->code())), (bool) $this->config->get('app.isCustomizer'));
 
         foreach ($placements as $i => [$position, $edge]) {
             $module = (object) [

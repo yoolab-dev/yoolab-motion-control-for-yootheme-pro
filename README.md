@@ -55,6 +55,8 @@ sets no cookies and sends nothing to any server.
 
 ## Setting it up
 
+**Languages:** English, Brazilian Portuguese, Spanish and German, in the language of the signed-in user.
+
 1. **Place the button.** Either in the header (customizer: **Layout → Header** and **Layout → Mobile**, field
    *Motion Toggle*), or anywhere in a layout with the **Motion Toggle** element (group *Yoolab*), with text or
    as an icon.
@@ -83,8 +85,9 @@ with WCAG or any law; that depends on the whole site.
   player starts them, not UIkit. Remove `autoplay=1` from the link.
 - Videos that play on hover stay still while motion is reduced.
 - The slide change after pressing an arrow is still animated.
-- The header button has one pair of labels for all languages. On a multilingual site, use the element in
-  each language's layout.
+- The default labels of the button follow the language of the page in Brazilian Portuguese, Spanish and German, and are
+  English in every other. Labels of your own in the header button are one pair for all languages: on a multilingual site,
+  use the element in each language's layout.
 
 ## Script optimisers
 

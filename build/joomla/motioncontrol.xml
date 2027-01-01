@@ -5,7 +5,7 @@
     <authorEmail>hello@yoolab.dev</authorEmail>
     <authorUrl>https://yoolab.dev</authorUrl>
     <version>{{VERSION}}</version>
-    <description>Pauses autoplay, parallax, background videos and entrance animations for visitors who ask for less motion, and gives everyone a pause button. Not affiliated with YOOtheme GmbH.</description>
+    <description>PLG_SYSTEM_MOTIONCONTROL_XML_DESCRIPTION</description>
     <creationDate>{{DATE}}</creationDate>
     <copyright>(C) 2026 Yoolab</copyright>
     <license>MIT</license>
@@ -16,6 +16,7 @@
         <folder>src</folder>
         <folder>modules</folder>
         <folder>vendor</folder>
+        <folder>language</folder>
         <filename>LICENSE</filename>
         <filename>NOTICE</filename>
     </files>

@@ -8,13 +8,17 @@ use MotionControl\Guard;
 use MotionControl\Header;
 use MotionControl\Settings;
 use YOOtheme\Config;
+use YOOtheme\Translator;
 
 /** "Settings → Motion Control" and the header position fields. Field names are theme-config keys. */
 final class CustomizerPanel
 {
     public const PANEL = 'yoolab-motion';
 
-    public function __construct(private readonly Config $config) {}
+    public function __construct(
+        private readonly Config $config,
+        private readonly Translator $translator,
+    ) {}
 
     /** `customizer.init`, after YOOtheme builds its own panels. */
     public function handle(): void
@@ -35,7 +39,7 @@ final class CustomizerPanel
             $key = "customizer.panels.{$panel}.fields";
             $fields = $this->config->get($key);
             if (is_array($fields)) {
-                $this->config->set($key, Header::addFields($fields, $mobile));
+                $this->config->set($key, Header::addFields($fields, $mobile, $this->translator->trans('Motion Toggle')));
             }
         }
     }
@@ -58,7 +62,7 @@ final class CustomizerPanel
         }
         $fields["{$key}.slides"]['label'] = 'Motion to stop';
         $fields["{$key}.scroll"]['description'] = 'Stopped for visitors whose system asks for less motion, and for anyone who presses the button. To keep one element moving, add <code>data-motion-keep="1"</code> to its Attributes field.';
-        $fields["{$key}.label_pause"] = ['label' => 'Header button: pause label', 'description' => 'Label while the page moves. Choose the position in Layout → Header and Layout → Mobile, or place the Motion Toggle element in a layout.'];
+        $fields["{$key}.label_pause"] = ['label' => 'Header button: pause label', 'description' => 'Label while the page moves. Choose the position in Layout → Header and Layout → Mobile, or place the Motion Toggle element in a layout. The default labels appear in the language of the page.'];
         // YOOtheme names a text field for screen readers by its label, so each of the two has its own.
         $fields["{$key}.label_play"] = ['label' => 'Header button: play label', 'description' => 'Label while the page is still.'];
 
