@@ -1,0 +1,16 @@
+# The Joomla adapter once more, against the oldest Joomla line the plugin supports: an API that only the newer
+# line has fails here. "!" replaces the list of phpstan.neon instead of adding to it.
+includes:
+    - phpstan.neon
+
+parameters:
+    paths!:
+        - modules/motioncontrol-joomla/src
+        - modules/motioncontrol-joomla/bootstrap.php
+        - build/joomla/src
+        - build/joomla/services
+        - build/joomla/script.php
+    scanDirectories!:
+        - vendor/joomla-cms/5/libraries
+    # Its own result cache: with one file, each run would throw away the other's.
+    resultCachePath: %tmpDir%/resultCache.joomla5.php

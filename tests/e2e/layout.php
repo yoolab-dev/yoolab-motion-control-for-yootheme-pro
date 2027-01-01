@@ -18,6 +18,7 @@ return static function (string $base, bool $embeds = false): string {
         $section(['id' => 't-toggle'], [
             $el('motioncontrol_toggle', ['id' => 'm-text', 'variant' => 'button', 'label_pause' => 'Pause animations', 'label_play' => 'Play animations']),
             $el('motioncontrol_toggle', ['id' => 'm-icon', 'variant' => 'icon', 'label_pause' => 'Pause animations', 'label_play' => 'Play animations']),
+            $el('html', ['content' => '<p><a href="#t-parallax" uk-scroll>Go to the parallax</a> or <a href="#t-grid">to the grid</a></p>']),
         ]),
         $section(['id' => 't-show'], [$el('slideshow', $show + ['id' => 'show', 'slideshow_kenburns' => 'center-center'], $slides('slideshow_item'))]),
         $section(['id' => 't-keep'], [$el('slideshow', $show + ['id' => 'keep', 'attributes' => 'data-motion-keep="1"'], $slides('slideshow_item'))]),

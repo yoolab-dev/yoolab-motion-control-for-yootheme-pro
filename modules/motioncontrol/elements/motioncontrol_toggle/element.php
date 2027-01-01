@@ -32,6 +32,7 @@ return [
             'label' => 'Style',
             'type' => 'select',
             'options' => ['Button with text' => 'button', 'Icon only' => 'icon'],
+            'attrs' => ['aria-label' => 'Style'], // YOOtheme gives a select no name for screen readers
         ],
         'label_pause' => ['label' => 'Pause label', 'description' => 'Shown while the page moves. Screen readers get it in both styles.'],
         'label_play' => ['label' => 'Play label', 'description' => 'Shown while the page is still.'],

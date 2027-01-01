@@ -61,6 +61,7 @@ final class Header
                 : 'Select where the header shows the button that pauses animations. Its labels are in Settings → Motion Control.',
             'type' => 'select',
             'options' => $mobile ? self::MOBILE_POSITIONS : self::DESKTOP_POSITIONS,
+            'attrs' => ['aria-label' => 'Motion Toggle'], // YOOtheme gives a select no name for screen readers
         ] + ($mobile ? ['show' => 'mobile.breakpoint'] : [])];
 
         $prefix = $mobile ? 'mobile.header.social' : 'header.social';

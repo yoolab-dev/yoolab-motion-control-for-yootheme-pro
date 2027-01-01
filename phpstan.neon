@@ -1,10 +1,10 @@
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
 parameters:
     level: 10
     # The plugin floor (composer.json "php": ">=8.4"): newer syntax is an error even on a newer PHP.
     phpVersion: 80400
-    # Empty in the stub, real at runtime: keep PHPStan from treating comparisons on it as constant.
-    dynamicConstantNames:
-        - JVERSION
     paths:
         - modules/motioncontrol/src
         - modules/motioncontrol/autoload.php
@@ -17,11 +17,17 @@ parameters:
         - build/joomla/src
         - build/joomla/services
         - build/joomla/script.php
+    # YOOtheme Pro is commercial and in no package: its signatures are written by hand.
     stubFiles:
         - stubs/yootheme.stub
-        - stubs/wordpress.stub
-        - stubs/joomla.stub
+    # The CMSs' real code, read and never run. WordPress: stubs generated from its code (Composer). Joomla: the
+    # newest line here, the oldest in phpstan.joomla5.neon; bin/joomla-source.sh fetches both.
     scanFiles:
-        - stubs/yootheme.stub
-        - stubs/wordpress.stub
+        - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
         - stubs/joomla.stub
+        - stubs/yootheme.stub
+    scanDirectories:
+        - vendor/joomla-cms/6/libraries
+    # Set per site; its stub value is a placeholder.
+    dynamicConstantNames:
+        - JVERSION
