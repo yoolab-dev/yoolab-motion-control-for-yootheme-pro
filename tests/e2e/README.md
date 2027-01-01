@@ -26,7 +26,7 @@ notices too; what PHP says about other code is printed as a note.
 
 | Mode | What it proves |
 |---|---|
-| `default` | everything stops by default; also without the plugin's script (the baseline must move), with UIkit deferred, with our script delayed, without JavaScript, with the keyboard |
+| `default` | everything stops by default; also without the plugin's script (the baseline must move, and the script must have been there and be gone), with UIkit deferred, with our script delayed, without JavaScript, with the keyboard |
 | `header` | the button in the desktop and mobile header, with escaped labels |
 | `limited` | kinds the owner switched off keep moving |
 | `a11y` | the page with the plugin off against on, for visitors with and without the wish for less motion, desktop and mobile: axe-core finds nothing more, Tab reaches the same elements in the same order plus the three buttons, a link that scrolls leaves the focus in the same place. The button with the keyboard alone: its name changes, the focus stays, the page stops and moves again |

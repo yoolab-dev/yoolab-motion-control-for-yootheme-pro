@@ -111,7 +111,20 @@ async main => {
   const deferred = html => html.replace(/<script (?=[^>]*src="[^"]*\/(?:uikit[^"/]*|theme)\.js)/g, '<script defer ');
 
   if (mode === 'default') {
-    scenario('baseline without the plugin', { reduce: true, rewrite: html => html.replace(SCRIPT, '') }, (page, name) => audit(page, name, []));
+    // Our script is cut out by its place in the text. Whether that worked is read in the page: with the script still there, or
+    // never there, this scenario would prove nothing about the others.
+    let cut = 0;
+    const without = html => {
+      const found = SCRIPT.exec(html);
+      if (!found) return html;
+      cut++;
+      return html.slice(0, found.index) + html.slice(found.index + found[0].length);
+    };
+    scenario('baseline without the plugin', { reduce: true, rewrite: without }, async (page, name) => {
+      const left = await page.evaluate(() => ({ tag: !!document.getElementById('yoolab-motion'), runs: !!window.yoolabMotion }));
+      check(`${name}: our script was in the page and is gone`, cut > 0 && !left.tag && !left.runs, { cut, ...left });
+      await audit(page, name, []);
+    });
     scenario('motion allowed', {}, (page, name) => audit(page, name, []));
     scenario('motion reduced', { reduce: true }, (page, name) => audit(page, name, ALL));
     scenario('UIkit deferred', { reduce: true, rewrite: deferred }, (page, name) => audit(page, name, ALL));
