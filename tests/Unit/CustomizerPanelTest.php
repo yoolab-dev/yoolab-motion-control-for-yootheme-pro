@@ -5,6 +5,7 @@ declare(strict_types=1);
 use MotionControl\Header;
 use MotionControl\Listener\CustomizerPanel;
 use MotionControl\Settings;
+use MotionControl\Tests\Support\FakeTranslator;
 use YOOtheme\Config;
 
 require_once dirname(__DIR__) . '/Support/yootheme.php';
@@ -13,7 +14,7 @@ require_once dirname(__DIR__) . '/Support/yootheme.php';
 function customizerWith(array $values): Config
 {
     $config = new Config($values);
-    new CustomizerPanel($config)->handle();
+    new CustomizerPanel($config, new FakeTranslator())->handle();
 
     return $config;
 }

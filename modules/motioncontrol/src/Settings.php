@@ -35,16 +35,16 @@ final readonly class Settings
         return (is_array($saved) ? $saved : []) + array_fill_keys(self::KINDS, true) + ['label_pause' => self::LABEL_PAUSE, 'label_play' => self::LABEL_PLAY];
     }
 
-    public static function fromArray(mixed $raw): self
+    /** @param Texts|null $texts gives the default labels in the language of the page; null: English */
+    public static function fromArray(mixed $raw, ?Texts $texts = null): self
     {
-        if (!is_array($raw)) {
-            return new self();
-        }
+        $raw = is_array($raw) ? $raw : [];
+        $texts ??= new Texts('');
 
         return new self(
             array_values(array_filter(self::KINDS, static fn(string $kind): bool => filter_var($raw[$kind] ?? true, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? true)),
-            Toggle::text($raw['label_pause'] ?? null, self::LABEL_PAUSE),
-            Toggle::text($raw['label_play'] ?? null, self::LABEL_PLAY),
+            $texts->label($raw['label_pause'] ?? null, self::LABEL_PAUSE),
+            $texts->label($raw['label_play'] ?? null, self::LABEL_PLAY),
         );
     }
 }

@@ -6,7 +6,9 @@ namespace MotionControl\Wordpress;
 
 use MotionControl\Guard;
 use MotionControl\Header;
+use MotionControl\Locale;
 use MotionControl\Settings;
+use MotionControl\Texts;
 use YOOtheme\Config;
 use YOOtheme\Theme\Widgets\WidgetsListener;
 
@@ -20,7 +22,10 @@ use function YOOtheme\app;
  */
 final class HeaderItem
 {
-    public function __construct(private readonly Config $config) {}
+    public function __construct(
+        private readonly Config $config,
+        private readonly Locale $locale,
+    ) {}
 
     /**
      * @param bool $active
@@ -51,7 +56,7 @@ final class HeaderItem
                 'position' => $sidebar,
                 'attrs' => ['class' => []],
                 'type' => 'motioncontrol-toggle',
-                'content' => Header::markup(Settings::fromArray($this->config->get('~theme.' . Settings::KEY)), (bool) $this->config->get('app.isCustomizer')),
+                'content' => Header::markup(Settings::fromArray($this->config->get('~theme.' . Settings::KEY), new Texts($this->locale->code())), (bool) $this->config->get('app.isCustomizer')),
             ];
 
             $listener = app(WidgetsListener::class);

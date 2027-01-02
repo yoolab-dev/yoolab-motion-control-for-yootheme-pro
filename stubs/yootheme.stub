@@ -17,6 +17,16 @@ class Config
     public function set(string $key, mixed $value): static {}
 }
 
+interface Translator
+{
+    public function getLocale(): string;
+
+    public function addResource(mixed $resource, ?string $locale = null): static;
+
+    /** @param array<string, string> $parameters */
+    public function trans(string $id, array $parameters = [], ?string $locale = null): string;
+}
+
 class Path
 {
     public static function get(string $path, ?string $base = null): string {}

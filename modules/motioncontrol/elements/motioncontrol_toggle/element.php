@@ -34,7 +34,7 @@ return [
             'options' => ['Button with text' => 'button', 'Icon only' => 'icon'],
             'attrs' => ['aria-label' => 'Style'], // YOOtheme gives a select no name for screen readers
         ],
-        'label_pause' => ['label' => 'Pause label', 'description' => 'Shown while the page moves. Screen readers get it in both styles.'],
+        'label_pause' => ['label' => 'Pause label', 'description' => 'Shown while the page moves. Screen readers get it in both styles. The default labels appear in the language of the page.'],
         'label_play' => ['label' => 'Play label', 'description' => 'Shown while the page is still.'],
         'position' => '${builder.position}',
         'position_left' => '${builder.position_left}',
@@ -64,7 +64,7 @@ return [
                 [
                     'title' => 'Settings',
                     'fields' => [
-                        ['label' => 'Toggle', 'type' => 'group', 'divider' => true, 'fields' => ['variant', 'label_pause', 'label_play']],
+                        ['label' => 'Button', 'type' => 'group', 'divider' => true, 'fields' => ['variant', 'label_pause', 'label_play']],
                         ['label' => 'General', 'type' => 'group', 'fields' => [
                             'position', 'position_left', 'position_right', 'position_top', 'position_bottom', 'position_z_index',
                             'margin_top', 'margin_bottom', 'text_align', 'text_align_breakpoint', 'text_align_fallback', 'visibility',
